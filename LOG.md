@@ -1,0 +1,17 @@
+# Log
+
+Newest at the bottom. One entry per sitting: what was done, what was decided, where it stopped.
+
+---
+
+## 2026-12-07
+
+- Questions and answers on form, shape source, slicers, plate details, side block, sheet and view. Recorded in [CONTEXT.md](CONTEXT.md).
+- Built the pipeline: reader, shapes, isometric view with hidden line removal, sheet layout, SVG and PDF.
+- Checked by eye on two PrusaSlicer 2.9.7 files for a Prusa MINI: a 2 part plate and a 7 part plate. Part sizes matched the slicer's own footprints.
+- Added the Close-up view. On the full 180 mm bed the small parts were too small to read.
+- Second round: Close-up became the default, every detail got a switch, the controls moved into a side column.
+- Restructured for spec driven work: plain ES modules, a build without dependencies, a made-up demo plate, tests named by requirement id, [SPEC.md](SPEC.md), [TASKS.md](TASKS.md), [AGENTS.md](AGENTS.md), a GitHub Pages workflow.
+- Verified: `npm test` passes, 24 tests. `npm run build` writes `dist/index.html`. Load, switches and PDF export checked in Chrome from the built file.
+- Not done: no git repo yet, no license, Pages not switched on, other slicers unchecked. All listed in [TASKS.md](TASKS.md).
+- Next: T-01 and T-02, then T-04.

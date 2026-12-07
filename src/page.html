@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate Sheet</title>
+<meta name="description" content="Turn a 3D printer gcode file into a one page technical sheet: an isometric line drawing of the parts on the bed with the print settings at the side, exported as an A4 PDF. Runs in the browser, nothing is uploaded.">
+<style>
+/* Plan: a drafting desk. Controls in a narrow column on the left, one white sheet on a grey work surface. */
+:root{--desk:#e7e8e5;--panel:#f6f6f4;--ink:#161714;--muted:#62645e;--line:#c4c6c0;--accent:#1c4fd6;--accent-ink:#fff;--warn:#a23b12;
+  --font:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#1b1c1a;--panel:#262724;--ink:#eceee8;--muted:#a3a69e;--line:#43453f;--accent:#8fb0ff;--accent-ink:#0d1220;--warn:#f0a07c;color-scheme:dark}}
+:root[data-theme="dark"]{--desk:#1b1c1a;--panel:#262724;--ink:#eceee8;--muted:#a3a69e;--line:#43453f;--accent:#8fb0ff;--accent-ink:#0d1220;--warn:#f0a07c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--desk);color:var(--ink);font:14px/1.35 var(--font);display:grid;grid-template-columns:244px minmax(0,1fr)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:760px){body{display:block;height:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.side{background:var(--panel);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.side h1{font-size:16px;font-weight:700;margin:0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:1px solid var(--line);background:transparent;border-radius:4px;padding:7px 8px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.btn[disabled]{opacity:.45;cursor:default}
+.note{font-size:12.5px;color:var(--muted);margin:0;min-height:2.7em}
+.note.warn{color:var(--warn)}
+.field{display:flex;flex-direction:column;gap:4px}
+.cap{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#title{border:1px solid var(--line);background:transparent;border-radius:4px;padding:6px 8px;width:100%}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:5px;min-width:0}
+legend{padding:0;margin-bottom:5px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg label{padding:6px 4px;cursor:pointer;text-align:center}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--panel);font-weight:700}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+.chk{display:flex;align-items:center;gap:7px;cursor:pointer}
+.chk input{accent-color:var(--ink);margin:0}
+.chk:has(input:disabled){color:var(--muted);cursor:default}
+.shows{display:flex;flex-direction:column;gap:14px}
+@media (max-width:760px){.side{border-right:0;border-bottom:1px solid var(--line)}.shows{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+</style>
+<aside class="side">
+  <h1>Plate Sheet</h1>
+  <div class="acts">
+    <button class="btn" id="open" type="button">Open gcode</button>
+    <button class="btn main" id="export" type="button">Export PDF</button>
+    <input id="file" type="file" accept=".gcode,.gco,.g,.gc,.txt" hidden>
+  </div>
+  <p class="note" id="note" role="status"></p>
+  <label class="field"><span class="cap">Title</span><input id="title" type="text" autocomplete="off" spellcheck="false"></label>
+  <fieldset>
+    <legend class="cap">View</legend>
+    <div class="seg">
+      <label><input type="radio" name="view" id="view-close" value="close" checked><span>Close-up</span></label>
+      <label><input type="radio" name="view" id="view-bed" value="bed"><span>Whole bed</span></label>
+    </div>
+  </fieldset>
+  <div class="shows">
+    <fieldset>
+      <legend class="cap">Drawing</legend>
+      <label class="chk"><input type="checkbox" id="show-bed" data-show="bed" data-needs="bed" checked>Bed outline</label>
+      <label class="chk"><input type="checkbox" id="show-grid" data-show="grid" data-needs="bed" checked>Bed grid</label>
+      <label class="chk" title="Whole bed: the bed size. Close-up: where the shown patch sits on the bed."><input type="checkbox" id="show-bedNotes" data-show="bedNotes" data-needs="bed" checked>Bed size and position</label>
+      <label class="chk"><input type="checkbox" id="show-front" data-show="front" data-needs="bed" checked>Front arrow</label>
+      <label class="chk"><input type="checkbox" id="show-brim" data-show="brim" checked>Brim and skirt</label>
+      <label class="chk"><input type="checkbox" id="show-dims" data-show="dims" checked>Part sizes</label>
+    </fieldset>
+  </div>
+  <div class="shows">
+    <fieldset>
+      <legend class="cap">Header</legend>
+      <label class="chk"><input type="checkbox" id="show-title" data-show="title" checked>Title</label>
+      <label class="chk"><input type="checkbox" id="show-fileTab" data-show="fileTab" checked>File name</label>
+    </fieldset>
+    <fieldset>
+      <legend class="cap">Side block</legend>
+      <label class="chk"><input type="checkbox" id="show-print" data-show="print" checked>Print</label>
+      <label class="chk"><input type="checkbox" id="show-settings" data-show="settings" checked>Settings</label>
+      <label class="chk"><input type="checkbox" id="show-temperatures" data-show="temperatures" checked>Temperatures</label>
+      <label class="chk"><input type="checkbox" id="show-parts" data-show="parts" checked>Parts</label>
+      <label class="chk"><input type="checkbox" id="show-file" data-show="file" checked>File</label>
+      <label class="chk"><input type="checkbox" id="show-sheet" data-show="sheet" checked>Sheet</label>
+    </fieldset>
+  </div>
+</aside>
+
+<style>
+.desk{min-height:0;padding:20px;display:flex;align-items:center;justify-content:center;position:relative}
+.sheet{aspect-ratio:297/210;max-width:100%;max-height:100%;height:100%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 28px rgba(0,0,0,.18)}
+.sheet svg{display:block;width:100%;height:100%}
+.drop{position:absolute;inset:12px;border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);display:none;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--accent)}
+body.over .drop{display:flex}
+@media (max-width:760px){.desk{padding:16px}.sheet{height:auto;width:100%}}
+</style>
+<main class="desk">
+  <div class="sheet" id="sheet"></div>
+  <div class="drop">Drop the gcode file</div>
+</main>
+
+<script type="application/json" id="example">/*EXAMPLE*/</script>
+<script>
+/*SCRIPTS*/
+</script>
+</body>
+</html>

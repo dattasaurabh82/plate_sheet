@@ -1,0 +1,156 @@
+# Plate Sheet: specification
+
+This is the contract. Code and tests follow it. A change in behaviour starts here, then gets a test, then code.
+
+Every requirement has an id. A test for it carries the same id at the start of its name. [test/spec.test.js](test/spec.test.js) fails when a requirement has no test and is not marked (manual).
+
+---
+
+## Purpose
+
+We turn one sliced gcode file into one sheet: a black and white isometric line drawing of the parts as they lie on the print bed, with the print facts at the side, exported as an A4 landscape PDF.
+
+It runs in the browser from a single HTML file. Nothing is uploaded and nothing is installed.
+
+> [!IMPORTANT]
+> **Nothing is assumed about the printer.** Bed, front, sizes and settings are shown only when the gcode states them. A missing fact is left out, never filled with a default.
+
+---
+
+## Terms
+
+- **Chain**: one unbroken run of extruding moves.
+- **Outer wall**: a closed chain the slicer labels as the outside wall of the part.
+- **Slab**: neighbouring layers with the same outline, merged into one solid.
+- **Patch**: the part of the bed shown in the Close-up view, cut on the bed grid.
+- **Primitive**: one drawing instruction of the sheet, in paper millimetres.
+- **Detail**: a group of primitives that one switch turns on or off.
+
+---
+
+## Requirements
+
+### READ, the gcode reader
+
+- **READ-1** Moves are read from `G0`, `G1`, `G2` and `G3`, with absolute or relative positions and extrusion. Arcs are cut into short lines.
+- **READ-2** The feature labels of PrusaSlicer, SuperSlicer, OrcaSlicer, Bambu Studio, Cura and Simplify3D map to one set: outer wall, inner wall, overhang, skirt or brim, support, tower, fill, custom.
+- **READ-3** Every print fact comes from the file or is left out. A row without a value does not appear.
+- **READ-4** Temperatures come from the slicer's settings comments. Without them they come from the heating commands `M104`, `M109`, `M140`, `M190`.
+- **READ-5** Binary gcode (`.bgcode`) is recognised and refused with a message that says what to do.
+
+### SHAPE, from toolpaths to solids
+
+- **SHAPE-1** The outer walls of a layer give its outline. Loops inside a loop are holes.
+- **SHAPE-2** Neighbouring layers with the same outline, within 0.03 mm, merge into one slab.
+- **SHAPE-3** Parts follow the slicer's object labels. Without labels, layers that touch form one part. A part size is the toolpath size plus the line width, when the file states the width.
+- **SHAPE-4** On the first layer, brim and skirt are told apart: brim loops sit against the part, a skirt stands clear of it.
+- **SHAPE-5** When the file has no wall labels, only the outer shell of every layer is used (no holes), and a loop that stands more than 1 mm clear of everything inside it is treated as a skirt.
+
+### VIEW, the line drawing
+
+- **VIEW-1** One isometric view from the front left, above the bed. Lines hidden behind or under a part are not drawn.
+- **VIEW-2** The small steps of a sloped surface are not drawn layer by layer. Real steps and edges are.
+
+### SHEET, the page
+
+- **SHEET-1** One A4 landscape page, 297 x 210 mm, with a frame. The drawing sits centred in the free area. Nothing leaves the frame.
+- **SHEET-2** The drawing uses the largest common drawing scale that fits. The scale is stated on the sheet.
+- **SHEET-3** Two views: **Close-up** (default) shows a patch of the bed around the parts and states where the patch sits. **Whole bed** shows the full bed with its size.
+- **SHEET-4** Bed outline, grid, bed notes and front arrow appear only when the file states the bed shape.
+- **SHEET-5** Every detail has a switch. A switch removes its own detail and nothing else. With every side block group off, the side block is gone and the drawing gets the room.
+- **SHEET-6** Black, white and grey only.
+
+### OUT, screen and PDF
+
+- **OUT-1** The on-screen SVG and the PDF come from the same primitives. The PDF is one page, vector, with the standard Helvetica fonts and nothing embedded.
+- **OUT-2** Text from the file (names, titles, values) cannot break the SVG or the PDF.
+
+### APP, the page around it
+
+- **APP-1** The build gives one HTML file that loads nothing from the network.
+- **APP-2** (manual) Open or drop a gcode, change the title, the view and the switches, export the PDF. See [Manual checks](#manual-checks).
+- **APP-3** The title starts as the file name without its extension and without the settings tail a slicer adds.
+
+---
+
+## Details and their switches
+
+The page sends these keys in `show`. A key that is missing counts as on.
+
+```json
+{
+  "bed": "bed outline",
+  "grid": "bed grid",
+  "bedNotes": "bed size (Whole bed) or patch position (Close-up)",
+  "front": "front arrow",
+  "brim": "brim and skirt lines",
+  "dims": "width, depth and height of every part",
+  "title": "title, top left",
+  "fileTab": "file name tab, top right",
+  "print": "side block group Print",
+  "settings": "side block group Settings",
+  "temperatures": "side block group Temperatures",
+  "parts": "side block group Parts",
+  "file": "side block group File",
+  "sheet": "side block group Sheet"
+}
+```
+
+## Primitives
+
+`sheet.build` returns a flat list. Units are paper millimetres, y points down. `g` is grey from 0 (black) to 1 (white). `tag` names the detail.
+
+```json
+[
+  {
+    "k": "segs",
+    "a": [10, 10, 20, 10],
+    "w": 0.15,
+    "g": 0,
+    "dash": [0.7, 0.5],
+    "tag": "skirt"
+  },
+  {
+    "k": "poly",
+    "a": [10, 10, 20, 10, 20, 20],
+    "w": 0.34,
+    "g": 0,
+    "tag": "outline"
+  },
+  {
+    "k": "text",
+    "x": 14,
+    "y": 19,
+    "s": "IR Harness",
+    "size": 15,
+    "anchor": "start",
+    "bold": false,
+    "bg": false,
+    "g": 0,
+    "tag": "title"
+  }
+]
+```
+
+Tags in use: `grid`, `bed`, `skirt`, `brim`, `edge`, `outline`, `bednote`, `front`, `dim`, `frame`, `title`, `tab`, `side`.
+
+---
+
+## Manual checks
+
+Run these in a browser after a change to [src/ui.js](src/ui.js) or [src/page.html](src/page.html).
+
+1. **Open**: `npm run build`, open `dist/index.html`. The example plate shows.
+2. **Load**: drop [fixtures/demo.gcode](fixtures/demo.gcode) on the page. The sheet changes and the note line is empty.
+3. **Switch**: turn every switch off and on. Only its detail goes and comes back.
+4. **Export**: press Export PDF. A PDF downloads and looks like the screen.
+
+---
+
+## Out of scope
+
+- Editing the plate, slicing, or sending a print.
+- More than one gcode per sheet.
+- Colour.
+
+Known gaps and next steps are in [TASKS.md](TASKS.md).

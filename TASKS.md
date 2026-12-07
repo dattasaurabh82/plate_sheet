@@ -1,0 +1,74 @@
+# Tasks
+
+Open first, done after. Related tasks sit next to each other. The format and the way of working are in [AGENTS.md](AGENTS.md).
+
+---
+
+## Open
+
+### Repo and hosting
+
+- [ ] **T-01** Choose a license and add `LICENSE`
+  - Notes: owner decision. Add the badge and a line in [README.md](README.md) after.
+- [ ] **T-02** Link the public repo and switch on GitHub Pages
+  - Files: README.md, CONTEXT.md
+  - Done when: Pages source is set to GitHub Actions, the workflow run is green, and the README shows the live address and the workflow badge
+- [ ] **T-03** Decide whether a real part replaces the made-up example plate
+  - Files: fixtures/, test/
+  - Notes: tests rely on the sizes of the demo parts. Keep the made-up plate for tests if the example changes.
+
+### Other slicers
+
+- [ ] **T-04** Check real files from OrcaSlicer, Bambu Studio and Cura
+  - Spec: READ-2, READ-3, READ-4
+  - Files: src/parse.js, src/meta.js, fixtures/make.js, test/read.test.js
+  - Done when: each slicer has a fixture style in `make()` that mirrors a real header, and its facts are read
+  - Notes: so far only PrusaSlicer 2.9.7 files were checked by eye. Never commit the real files.
+- [ ] **T-05** Read the line width for Cura and Orca so part sizes are true
+  - Spec: SHAPE-3
+  - Files: src/meta.js, test/read.test.js
+- [ ] **T-06** Tell a brim from the part in files without wall labels
+  - Spec: SHAPE-5
+  - Files: src/geom.js, test/read.test.js
+  - Notes: today the brim shows as a one layer flange and counts into the part size.
+- [ ] **T-07** Support binary gcode
+  - Spec: READ-5
+  - Notes: needs a spec change first. Today it is refused with a message.
+
+### Drawing
+
+- [ ] **T-08** Smooth round holes that run through a vertical wall
+  - Spec: VIEW-2
+  - Files: src/render.js, test/sheet.test.js
+  - Notes: they show as fine steps, slightly dotted. Same for the sloped edge of a rib.
+- [ ] **T-09** Keep outer wall loops that are all overhang
+  - Spec: SHAPE-1
+  - Files: src/parse.js, src/geom.js, test/read.test.js
+  - Notes: a loop labelled overhang from start to end is dropped today, which can leave a notch on that layer.
+- [ ] **T-10** Draw thin walls that the slicer prints as one open line
+  - Spec: SHAPE-1
+  - Files: src/geom.js, test/read.test.js
+
+### Sheet
+
+- [ ] **T-11** Numbered callouts with a size list for crowded plates
+  - Spec: new requirement under SHEET
+  - Notes: with many parts the size lines get busy. Needs a spec change first.
+- [ ] **T-12** Other paper: A3 and portrait
+  - Spec: SHEET-1
+  - Notes: needs a spec change first.
+
+---
+
+## Done
+
+- [x] **D-01** Gcode reader: moves, arcs, feature labels, object labels (READ-1, READ-2)
+- [x] **D-02** Print facts from slicer comments, heating commands as fallback (READ-3, READ-4)
+- [x] **D-03** Layer outlines, slabs, parts, brim and skirt (SHAPE-1 to SHAPE-4)
+- [x] **D-04** Files without wall labels: outer shells, skirt set aside (SHAPE-5)
+- [x] **D-05** Isometric view with hidden lines removed and a thick outer outline (VIEW-1, VIEW-2)
+- [x] **D-06** A4 sheet, scale, Close-up and Whole bed, part sizes placed where the view is free (SHEET-1 to SHEET-4)
+- [x] **D-07** A switch for every detail (SHEET-5)
+- [x] **D-08** SVG preview and vector PDF from the same primitives (OUT-1, OUT-2)
+- [x] **D-09** One file build, example plate, page with open, drop, switches and export (APP-1 to APP-3)
+- [x] **D-10** Spec, tasks, tests tied to requirement ids, Pages workflow

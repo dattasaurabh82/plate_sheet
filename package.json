@@ -1,0 +1,13 @@
+{
+  "name": "plate-sheet",
+  "version": "0.1.0",
+  "description": "Turn a 3D printer gcode file into a one page technical plate sheet (isometric line drawing, print facts, A4 PDF).",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node build.js",
+    "fixtures": "node fixtures/make.js"
+  }
+}

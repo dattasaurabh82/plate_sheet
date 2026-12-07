@@ -4,6 +4,10 @@
 
 # Plate Sheet
 
+### View it here: [plate_sheet](https://dattasaurabh82.github.io/plate_sheet/) 🌐
+
+---
+
 One gcode file in, one technical sheet out: an isometric line drawing of the parts as they lie on the print bed, the print facts at the side, exported as an A4 PDF.
 
 ![dependencies](https://img.shields.io/badge/dependencies-none-black)
@@ -12,33 +16,24 @@ One gcode file in, one technical sheet out: an isometric line drawing of the par
 ![tests](https://img.shields.io/badge/tests-node%3Atest-black)
 ![license](https://img.shields.io/badge/license-MIT-black)
 
-> [!NOTE]
-> **Status**: first version. Works on PrusaSlicer files.
->
-> **Verified**: `2026-12-07`. 24 tests pass on Node 22. Load, switches and PDF export checked in Chrome from the built file.
->
-> **Open**: the live page on GitHub Pages. See [TASKS.md](TASKS.md).
->
-> **Next**: check real files from OrcaSlicer, Bambu Studio and Cura.
-
 ---
-
-<br><br>
-
 ## Contents
 
-- [At a glance](#at-a-glance)
-- [Use it](#use-it)
-  - [What you can switch off](#what-you-can-switch-off)
-- [What it reads](#what-it-reads)
-- [Develop](#develop)
-  - [How it works](#how-it-works)
-  - [Repo](#repo)
-  - [Spec driven work](#spec-driven-work)
-- [Host it on GitHub Pages](#host-it-on-github-pages)
-- [Limits](#limits)
-- [License](#license)
-- [Inspiration](#inspiration)
+- [Plate Sheet](#plate-sheet)
+    - [View it here: plate\_sheet 🌐](#view-it-here-plate_sheet-)
+  - [Contents](#contents)
+  - [At a glance](#at-a-glance)
+  - [Use it](#use-it)
+    - [What you can switch off](#what-you-can-switch-off)
+  - [What it reads](#what-it-reads)
+  - [Develop](#develop)
+    - [How it works](#how-it-works)
+    - [Repo](#repo)
+    - [Spec driven work](#spec-driven-work)
+  - [Host it on GitHub Pages](#host-it-on-github-pages)
+  - [Limits](#limits)
+  - [License](#license)
+  - [Inspiration](#inspiration)
 
 ---
 

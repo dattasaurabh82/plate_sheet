@@ -8,11 +8,10 @@ Open first, done after. Related tasks sit next to each other. The format and the
 
 ### Repo and hosting
 
-- [ ] **T-01** Choose a license and add `LICENSE`
-  - Notes: owner decision. Add the badge and a line in [README.md](README.md) after.
-- [ ] **T-02** Link the public repo and switch on GitHub Pages
+- [ ] **T-02** Switch on GitHub Pages
   - Files: README.md, CONTEXT.md
   - Done when: Pages source is set to GitHub Actions, the workflow run is green, and the README shows the live address and the workflow badge
+  - Notes: the repo is https://github.com/dattasaurabh82/plate_sheet and the workflow is in it.
 - [ ] **T-03** Decide whether a real part replaces the made-up example plate
   - Files: fixtures/, test/
   - Notes: tests rely on the sizes of the demo parts. Keep the made-up plate for tests if the example changes.
@@ -72,3 +71,4 @@ Open first, done after. Related tasks sit next to each other. The format and the
 - [x] **D-08** SVG preview and vector PDF from the same primitives (OUT-1, OUT-2)
 - [x] **D-09** One file build, example plate, page with open, drop, switches and export (APP-1 to APP-3)
 - [x] **D-10** Spec, tasks, tests tied to requirement ids, Pages workflow
+- [x] **D-11** MIT license: `LICENSE`, badge and section in the README (was T-01)

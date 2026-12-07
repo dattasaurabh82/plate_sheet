@@ -15,3 +15,11 @@ Newest at the bottom. One entry per sitting: what was done, what was decided, wh
 - Verified: `npm test` passes, 24 tests. `npm run build` writes `dist/index.html`. Load, switches and PDF export checked in Chrome from the built file.
 - Not done: no git repo yet, no license, Pages not switched on, other slicers unchecked. All listed in [TASKS.md](TASKS.md).
 - Next: T-01 and T-02, then T-04.
+
+## 2026-12-08
+
+- The repo is on GitHub: `dattasaurabh82/plate_sheet`, with the Pages workflow and an MIT `LICENSE`.
+- Checked on the Mac: `npm test` passes, 24 tests, and `npm run build` works.
+- Added the license to the README, closed T-01, recorded the repo in [CONTEXT.md](CONTEXT.md).
+- Not done: GitHub Pages is still off. Its source has to be set to GitHub Actions (T-02).
+- Next: T-02, then T-04.

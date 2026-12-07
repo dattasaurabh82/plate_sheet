@@ -10,13 +10,14 @@ One gcode file in, one technical sheet out: an isometric line drawing of the par
 ![single file](https://img.shields.io/badge/build-one%20HTML%20file-black)
 ![node](https://img.shields.io/badge/node-20%2B-black)
 ![tests](https://img.shields.io/badge/tests-node%3Atest-black)
+![license](https://img.shields.io/badge/license-MIT-black)
 
 > [!NOTE]
 > **Status**: first version. Works on PrusaSlicer files.
 >
 > **Verified**: `2026-12-07`. 24 tests pass on Node 22. Load, switches and PDF export checked in Chrome from the built file.
 >
-> **Open**: license, public repo link, live page. See [TASKS.md](TASKS.md).
+> **Open**: the live page on GitHub Pages. See [TASKS.md](TASKS.md).
 >
 > **Next**: check real files from OrcaSlicer, Bambu Studio and Cura.
 
@@ -36,6 +37,7 @@ One gcode file in, one technical sheet out: an isometric line drawing of the par
   - [Spec driven work](#spec-driven-work)
 - [Host it on GitHub Pages](#host-it-on-github-pages)
 - [Limits](#limits)
+- [License](#license)
 - [Inspiration](#inspiration)
 
 ---
@@ -135,6 +137,7 @@ plate_sheet/
 ├── TASKS.md           open and done
 ├── CONTEXT.md         why, and what was decided
 ├── LOG.md             what happened, by day
+├── LICENSE            MIT
 ├── build.js           bundles src/ into dist/index.html
 ├── package.json       scripts only, no dependencies
 ├── src/               parse, geom, render, meta, sheet, out, app, ui, page.html
@@ -170,6 +173,12 @@ The workflow in [.github/workflows/pages.yml](.github/workflows/pages.yml) runs 
 - Files without wall labels show a brim as a thin flange under the part.
 
 All of these are tasks in [TASKS.md](TASKS.md).
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ---
 

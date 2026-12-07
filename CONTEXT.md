@@ -13,7 +13,8 @@ The look is a technical line drawing: one isometric view, black on white, facts 
 ## Where it lives
 
 - Local: `~/Documents/tools/plate_sheet`
-- Public repo and GitHub Pages: to be linked, see [TASKS.md](TASKS.md).
+- Public repo: https://github.com/dattasaurabh82/plate_sheet
+- GitHub Pages: not switched on yet, see [TASKS.md](TASKS.md).
 
 ---
 
@@ -40,10 +41,14 @@ The look is a technical line drawing: one isometric view, black on white, facts 
 - **Credit**: the drawing style that inspired this is named in the footer of [README.md](README.md) only. Not in the spec, not in the app.
 - **Example data**: the example in the app is a made-up plate from [fixtures/make.js](fixtures/make.js). Real project gcode is not committed.
 
+### `2026-12-08`
+
+- **License**: MIT.
+- **Repo**: `dattasaurabh82/plate_sheet` on GitHub, branch `main`.
+
 ---
 
 ## Open questions
 
-- [ ] Which license.
-- [ ] The repo link and the Pages address.
+- [ ] The Pages address, once Pages is on.
 - [ ] Whether a real part should replace the made-up example plate.

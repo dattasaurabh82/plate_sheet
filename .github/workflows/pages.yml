@@ -1,5 +1,9 @@
 # Runs the tests on every push and pull request.
 # On main it also builds dist/index.html and publishes it to GitHub Pages.
+#
+# Every action is pinned to a full commit SHA, with its version in the comment.
+# A version tag can be moved to other code, a commit SHA cannot.
+# To update: take the SHA of the new release tag, change the line and the comment together.
 name: Test and deploy
 
 on:
@@ -19,14 +23,16 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - run: npm test
       - run: npm run build
       - if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
 
@@ -42,4 +48,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

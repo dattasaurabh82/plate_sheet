@@ -23,3 +23,8 @@ Newest at the bottom. One entry per sitting: what was done, what was decided, wh
 - Added the license to the README, closed T-01, recorded the repo in [CONTEXT.md](CONTEXT.md).
 - Not done: GitHub Pages is still off. Its source has to be set to GitHub Actions (T-02).
 - Next: T-02, then T-04.
+- Built the page tasks T-13 to T-16: zoom (Fit, 100 to 300 percent) with fixed controls, the side column in three parts (Open gcode and file name, scrolling switches, pinned Export PDF with source link), the Title field tied to its switch, All/None per group and Reset.
+- Added `App.defaults()` as the single source of the defaults, with test `APP-7`. `npm test` passes, 25 tests. Browser check run in Chrome from the built file.
+- GitHub Pages is on and the page is live. The workflow actions are pinned to commit SHAs and run on Node 24.
+- The status box at the top of the README is gone and stays gone.
+- Next: T-04.

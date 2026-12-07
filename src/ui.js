@@ -18,13 +18,61 @@ function remember() {
   var o = options();
   try { localStorage.setItem(STORE, JSON.stringify({ view: o.view, show: o.show })); } catch (e) { /* storage is optional */ }
 }
+// put a {view, show} pair onto the controls. A missing key counts as on.
+function apply(o) {
+  $(o.view === 'bed' ? 'view-bed' : 'view-close').checked = true;
+  switches.forEach(function (el) { el.checked = !o.show || o.show[el.dataset.show] !== false; });
+  syncTitle(); syncGroups();
+}
 function recall() {
+  var o = App.defaults();
   try {
-    var o = JSON.parse(localStorage.getItem(STORE) || 'null');
-    if (!o) return;
-    $(o.view === 'bed' ? 'view-bed' : 'view-close').checked = true;
-    switches.forEach(function (el) { if (o.show && el.dataset.show in o.show) el.checked = o.show[el.dataset.show] !== false; });
+    var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (saved) o = { view: saved.view, show: saved.show };
   } catch (e) { /* start with the defaults */ }
+  apply(o);
+}
+function syncTitle() { $('title').disabled = !$('show-title').checked; }
+
+// All or none per group. The label is the action a click does. Disabled switches are left alone.
+function groupSwitches(g) { return switches.filter(function (el) { return el.dataset.group === g && !el.disabled; }); }
+function syncGroups() {
+  Array.prototype.forEach.call(document.querySelectorAll('button.grp'), function (b) {
+    var list = groupSwitches(b.dataset.group);
+    b.disabled = !list.length;
+    b.textContent = list.some(function (el) { return el.checked; }) ? 'None' : 'All';
+  });
+}
+
+// zoom: Fit shows the whole sheet. The steps are shares of true paper width (297 mm).
+var STEPS = [1, 1.5, 2, 3];
+var PX_PER_MM = 96 / 25.4;
+var zoom = -1;   // -1 is Fit, else an index into STEPS
+function fitWidth() {
+  var sc = $('scroll'), cs = getComputedStyle(sc);
+  var w = sc.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  var h = sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  return window.matchMedia('(max-width:760px)').matches ? w : Math.min(w, h * 297 / 210);
+}
+function stepWidth(i) { return 297 * PX_PER_MM * STEPS[i]; }
+function zoomTo(i) {
+  zoom = i;
+  var sheet = $('sheet');
+  $('desk').classList.toggle('fit', i < 0);
+  sheet.style.width = i < 0 ? '' : 'calc(297mm * ' + STEPS[i] + ')';
+  $('zoom-level').textContent = i < 0 ? 'Fit' : Math.round(STEPS[i] * 100) + ' %';
+  $('zoom-out').disabled = i < 0;
+  $('zoom-in').disabled = i >= STEPS.length - 1 || (i < 0 && firstWider() < 0);
+}
+function firstWider() {
+  var fit = fitWidth();
+  for (var i = 0; i < STEPS.length; i++) if (stepWidth(i) > fit + 1) return i;
+  return -1;
+}
+function zoomIn() { if (zoom < 0) { var f = firstWider(); if (f >= 0) zoomTo(f); } else zoomTo(Math.min(zoom + 1, STEPS.length - 1)); }
+function zoomOut() {
+  if (zoom < 0) return;
+  zoomTo(zoom > 0 && stepWidth(zoom - 1) > fitWidth() + 1 ? zoom - 1 : -1);
 }
 
 function draw() {
@@ -35,13 +83,17 @@ function draw() {
 function show(job, name, isExample) {
   st.job = job; st.fileName = name; st.cache = {};
   $('title').value = App.titleFrom(name);
+  $('fname').textContent = name;
+  if (isExample) { var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'Example'; $('fname').appendChild(tag); }
   // bed switches only work when the file states the bed
   switches.forEach(function (el) { if (el.dataset.needs === 'bed') el.disabled = !job.meta.bed; });
+  syncGroups();
+  zoomTo(-1);
   draw();
   var miss = [];
   if (!job.meta.bed) miss.push('the bed, so no bed is drawn');
   if (!job.model.typed) miss.push('which lines are walls, so holes are not drawn');
-  note(isExample ? 'Example plate. Open a gcode file or drop one on this page.'
+  note(isExample ? 'Open a gcode file or drop one on this page.'
     : miss.length ? 'This file does not state ' + miss.join(' and ') + '.' : '');
 }
 
@@ -89,7 +141,21 @@ var typing = null;
 $('title').addEventListener('input', function () { clearTimeout(typing); typing = setTimeout(draw, 120); });
 recall();
 switches.concat([$('view-close'), $('view-bed')]).forEach(function (el) {
-  el.addEventListener('change', function () { remember(); draw(); });
+  el.addEventListener('change', function () { syncTitle(); syncGroups(); remember(); draw(); });
+});
+Array.prototype.forEach.call(document.querySelectorAll('button.grp'), function (b) {
+  b.addEventListener('click', function () {
+    var list = groupSwitches(b.dataset.group), on = b.textContent === 'All';
+    list.forEach(function (el) { el.checked = on; });
+    syncGroups(); remember(); draw();
+  });
+});
+$('reset').addEventListener('click', function () { apply(App.defaults()); remember(); draw(); });
+$('zoom-in').addEventListener('click', zoomIn);
+$('zoom-out').addEventListener('click', zoomOut);
+$('zoom-fit').addEventListener('click', function () { zoomTo(-1); });
+window.addEventListener('resize', function () {
+  if (zoom >= 0 && stepWidth(zoom) <= fitWidth() + 1) zoomTo(-1); else zoomTo(zoom);
 });
 
 var depth = 0;
@@ -103,4 +169,4 @@ window.addEventListener('drop', function (e) {
 
 // open with the example so the page is never an empty shell
 try { var ex = JSON.parse($('example').textContent); show(App.unpack(ex.job), ex.name, true); }
-catch (e) { note('Open a gcode file or drop one on this page.'); }
+catch (e) { note('Open a gcode file or drop one on this page.'); zoomTo(-1); }

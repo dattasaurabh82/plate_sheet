@@ -13,6 +13,7 @@
 :root[data-theme="dark"]{--desk:#1b1c1a;--panel:#262724;--ink:#eceee8;--muted:#a3a69e;--line:#43453f;--accent:#8fb0ff;--accent-ink:#0d1220;--warn:#f0a07c;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+body{height:100vh;height:100dvh}  /* the window height itself, not what the html element happens to be */
 body{background:var(--desk);color:var(--ink);font:14px/1.35 var(--font);display:grid;grid-template-columns:244px minmax(0,1fr)}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -23,20 +24,36 @@ button,input{font:inherit;color:inherit}
 <body>
 
 <style>
-.side{background:var(--panel);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.side .top,.side .mid,.side .bot{padding-left:16px;padding-right:16px}
+.side .top{padding-top:16px;padding-bottom:12px;display:flex;flex-direction:column;gap:8px}
+.side .mid{flex:1;min-height:0;overflow-y:auto;padding-top:12px;padding-bottom:12px;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.side .bot{padding-top:12px;padding-bottom:14px;display:flex;flex-direction:column;gap:8px}
 .side h1{font-size:16px;font-weight:700;margin:0}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn{border:1px solid var(--line);background:transparent;border-radius:4px;padding:7px 8px;cursor:pointer;white-space:nowrap}
+.btn{border:1px solid var(--line);background:transparent;border-radius:4px;padding:7px 8px;cursor:pointer;white-space:nowrap;width:100%}
 .btn:hover{border-color:var(--ink)}
 .btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.btn.quiet{border-color:transparent;color:var(--muted);text-decoration:underline;padding:4px 0;width:auto;align-self:flex-start}
+.btn.quiet:hover{color:var(--ink)}
 .btn[disabled]{opacity:.45;cursor:default}
-.note{font-size:12.5px;color:var(--muted);margin:0;min-height:2.7em}
+.fname{margin:0;font-weight:700;overflow-wrap:anywhere;min-height:1.35em}
+.tag{font-weight:400;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-left:6px;vertical-align:1px}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.note:empty{display:none}
 .note.warn{color:var(--warn)}
-.field{display:flex;flex-direction:column;gap:4px}
+.small{font-size:12px;color:var(--muted);margin:0}
+.src{font-size:12px;color:var(--muted);align-self:center}
+.src:hover{color:var(--ink)}
 .cap{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-#title{border:1px solid var(--line);background:transparent;border-radius:4px;padding:6px 8px;width:100%}
 fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:5px;min-width:0}
-legend{padding:0;margin-bottom:5px}
+legend{padding:0;margin-bottom:5px;float:left;width:100%}
+legend+*{clear:both}
+.capr{display:flex;align-items:center;justify-content:space-between}
+.grp{border:0;background:transparent;color:var(--muted);font-size:12px;padding:0 2px;cursor:pointer;text-decoration:underline}
+.grp:hover{color:var(--ink)}
+.grp[disabled]{opacity:.45;cursor:default;text-decoration:none}
+#title{border:1px solid var(--line);background:transparent;border-radius:4px;padding:6px 8px;width:100%}
+#title:disabled{opacity:.45;cursor:default}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .seg label{padding:6px 4px;cursor:pointer;text-align:center}
 .seg input{position:absolute;opacity:0;pointer-events:none}
@@ -45,64 +62,80 @@ legend{padding:0;margin-bottom:5px}
 .chk{display:flex;align-items:center;gap:7px;cursor:pointer}
 .chk input{accent-color:var(--ink);margin:0}
 .chk:has(input:disabled){color:var(--muted);cursor:default}
-.shows{display:flex;flex-direction:column;gap:14px}
-@media (max-width:760px){.side{border-right:0;border-bottom:1px solid var(--line)}.shows{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+@media (max-width:760px){.side{border-right:0;border-bottom:1px solid var(--line);overflow:visible}.side .mid{overflow:visible;flex:none}}
 </style>
 <aside class="side">
-  <h1>Plate Sheet</h1>
-  <div class="acts">
+  <div class="top">
+    <h1>Plate Sheet</h1>
     <button class="btn" id="open" type="button">Open gcode</button>
-    <button class="btn main" id="export" type="button">Export PDF</button>
     <input id="file" type="file" accept=".gcode,.gco,.g,.gc,.txt" hidden>
+    <p class="fname" id="fname"></p>
+    <p class="note" id="note" role="status"></p>
+    <p class="small">Files stay on this computer.</p>
   </div>
-  <p class="note" id="note" role="status"></p>
-  <label class="field"><span class="cap">Title</span><input id="title" type="text" autocomplete="off" spellcheck="false"></label>
-  <fieldset>
-    <legend class="cap">View</legend>
-    <div class="seg">
-      <label><input type="radio" name="view" id="view-close" value="close" checked><span>Close-up</span></label>
-      <label><input type="radio" name="view" id="view-bed" value="bed"><span>Whole bed</span></label>
-    </div>
-  </fieldset>
-  <div class="shows">
+  <div class="mid">
     <fieldset>
-      <legend class="cap">Drawing</legend>
-      <label class="chk"><input type="checkbox" id="show-bed" data-show="bed" data-needs="bed" checked>Bed outline</label>
-      <label class="chk"><input type="checkbox" id="show-grid" data-show="grid" data-needs="bed" checked>Bed grid</label>
-      <label class="chk" title="Whole bed: the bed size. Close-up: where the shown patch sits on the bed."><input type="checkbox" id="show-bedNotes" data-show="bedNotes" data-needs="bed" checked>Bed size and position</label>
-      <label class="chk"><input type="checkbox" id="show-front" data-show="front" data-needs="bed" checked>Front arrow</label>
-      <label class="chk"><input type="checkbox" id="show-brim" data-show="brim" checked>Brim and skirt</label>
-      <label class="chk"><input type="checkbox" id="show-dims" data-show="dims" checked>Part sizes</label>
+      <legend class="cap">View</legend>
+      <div class="seg">
+        <label><input type="radio" name="view" id="view-close" value="close" checked><span>Close-up</span></label>
+        <label><input type="radio" name="view" id="view-bed" value="bed"><span>Whole bed</span></label>
+      </div>
     </fieldset>
+    <fieldset>
+      <legend class="cap capr">Drawing <button type="button" class="grp" data-group="drawing">None</button></legend>
+      <label class="chk"><input type="checkbox" id="show-bed" data-show="bed" data-needs="bed" data-group="drawing" checked>Bed outline</label>
+      <label class="chk"><input type="checkbox" id="show-grid" data-show="grid" data-needs="bed" data-group="drawing" checked>Bed grid</label>
+      <label class="chk" title="Whole bed: the bed size. Close-up: where the shown patch sits on the bed."><input type="checkbox" id="show-bedNotes" data-show="bedNotes" data-needs="bed" data-group="drawing" checked>Bed size and position</label>
+      <label class="chk"><input type="checkbox" id="show-front" data-show="front" data-needs="bed" data-group="drawing" checked>Front arrow</label>
+      <label class="chk"><input type="checkbox" id="show-brim" data-show="brim" data-group="drawing" checked>Brim and skirt</label>
+      <label class="chk"><input type="checkbox" id="show-dims" data-show="dims" data-group="drawing" checked>Part sizes</label>
+    </fieldset>
+    <fieldset>
+      <legend class="cap capr">Header <button type="button" class="grp" data-group="header">None</button></legend>
+      <label class="chk"><input type="checkbox" id="show-title" data-show="title" data-group="header" checked>Title</label>
+      <input id="title" type="text" autocomplete="off" spellcheck="false" aria-label="Title text">
+      <label class="chk"><input type="checkbox" id="show-fileTab" data-show="fileTab" data-group="header" checked>File name</label>
+    </fieldset>
+    <fieldset>
+      <legend class="cap capr">Side block <button type="button" class="grp" data-group="side">None</button></legend>
+      <label class="chk"><input type="checkbox" id="show-print" data-show="print" data-group="side" checked>Print</label>
+      <label class="chk"><input type="checkbox" id="show-settings" data-show="settings" data-group="side" checked>Settings</label>
+      <label class="chk"><input type="checkbox" id="show-temperatures" data-show="temperatures" data-group="side" checked>Temperatures</label>
+      <label class="chk"><input type="checkbox" id="show-parts" data-show="parts" data-group="side" checked>Parts</label>
+      <label class="chk"><input type="checkbox" id="show-file" data-show="file" data-group="side" checked>File</label>
+      <label class="chk"><input type="checkbox" id="show-sheet" data-show="sheet" data-group="side" checked>Sheet</label>
+    </fieldset>
+    <button type="button" id="reset" class="btn quiet">Reset</button>
   </div>
-  <div class="shows">
-    <fieldset>
-      <legend class="cap">Header</legend>
-      <label class="chk"><input type="checkbox" id="show-title" data-show="title" checked>Title</label>
-      <label class="chk"><input type="checkbox" id="show-fileTab" data-show="fileTab" checked>File name</label>
-    </fieldset>
-    <fieldset>
-      <legend class="cap">Side block</legend>
-      <label class="chk"><input type="checkbox" id="show-print" data-show="print" checked>Print</label>
-      <label class="chk"><input type="checkbox" id="show-settings" data-show="settings" checked>Settings</label>
-      <label class="chk"><input type="checkbox" id="show-temperatures" data-show="temperatures" checked>Temperatures</label>
-      <label class="chk"><input type="checkbox" id="show-parts" data-show="parts" checked>Parts</label>
-      <label class="chk"><input type="checkbox" id="show-file" data-show="file" checked>File</label>
-      <label class="chk"><input type="checkbox" id="show-sheet" data-show="sheet" checked>Sheet</label>
-    </fieldset>
+  <div class="bot">
+    <button class="btn main" id="export" type="button">Export PDF</button>
+    <a class="src" href="https://github.com/dattasaurabh82/plate_sheet" target="_blank" rel="noopener">Source on GitHub</a>
   </div>
 </aside>
 
 <style>
-.desk{min-height:0;padding:20px;display:flex;align-items:center;justify-content:center;position:relative}
-.sheet{aspect-ratio:297/210;max-width:100%;max-height:100%;height:100%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 28px rgba(0,0,0,.18)}
+.desk{min-height:0;min-width:0;position:relative;display:flex}
+.scroll{flex:1;min-width:0;min-height:0;overflow:auto;display:flex;padding:20px}
+.sheet{margin:auto;flex:none;aspect-ratio:297/210;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 28px rgba(0,0,0,.18)}
+.desk.fit .sheet{max-width:100%;max-height:100%;height:100%}
 .sheet svg{display:block;width:100%;height:100%}
+.zoom{position:absolute;right:28px;bottom:24px;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 6px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.zoom button{border:1px solid var(--line);background:transparent;border-radius:4px;min-width:30px;padding:3px 8px;cursor:pointer}
+.zoom button:hover{border-color:var(--ink)}
+.zoom button[disabled]{opacity:.45;cursor:default}
+.zoom span{min-width:48px;text-align:center;font-size:12px;color:var(--muted)}
 .drop{position:absolute;inset:12px;border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);display:none;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--accent)}
 body.over .drop{display:flex}
-@media (max-width:760px){.desk{padding:16px}.sheet{height:auto;width:100%}}
+@media (max-width:760px){.scroll{padding:16px}.desk.fit .sheet{height:auto;width:100%}}
 </style>
-<main class="desk">
-  <div class="sheet" id="sheet"></div>
+<main class="desk fit" id="desk">
+  <div class="scroll" id="scroll"><div class="sheet" id="sheet"></div></div>
+  <div class="zoom">
+    <button type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out">-</button>
+    <button type="button" id="zoom-fit">Fit</button>
+    <button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+    <span id="zoom-level">Fit</span>
+  </div>
   <div class="drop">Drop the gcode file</div>
 </main>
 

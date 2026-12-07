@@ -70,6 +70,10 @@ It runs in the browser from a single HTML file. Nothing is uploaded and nothing 
 - **APP-1** The build gives one HTML file that loads nothing from the network.
 - **APP-2** (manual) Open or drop a gcode, change the title, the view and the switches, export the PDF. See [Manual checks](#manual-checks).
 - **APP-3** The title starts as the file name without its extension and without the settings tail a slicer adds.
+- **APP-4** (manual) The preview can be zoomed. Fit shows the whole sheet. Zoomed in, the sheet scrolls inside the work area and the zoom controls stay where they are. A new file starts at Fit.
+- **APP-5** (manual) The side column follows the order of the work: open a file, set it up, export. It shows the name of the open file, or that the example plate is shown. Export PDF stays visible at the bottom of the column however far the switches are scrolled. One line says that files stay on the computer.
+- **APP-6** (manual) A text field and the switch that shows it are one control. With Title off, the title field is disabled.
+- **APP-7** The defaults are Close-up with every detail on. Each group of switches can be set all on or all off in one step, and Reset brings the defaults back.
 
 ---
 
@@ -144,6 +148,10 @@ Run these in a browser after a change to [src/ui.js](src/ui.js) or [src/page.htm
 2. **Load**: drop [fixtures/demo.gcode](fixtures/demo.gcode) on the page. The sheet changes and the note line is empty.
 3. **Switch**: turn every switch off and on. Only its detail goes and comes back.
 4. **Export**: press Export PDF. A PDF downloads and looks like the screen.
+5. **Zoom**: press + until the sheet is larger than the work area. It scrolls, the zoom controls do not move. Press Fit. The whole sheet shows again.
+6. **Flow**: the column shows the file name under Open gcode. Scroll the switches. Export PDF stays at the bottom.
+7. **Title**: switch Title off. The title leaves the sheet and the title field is greyed out.
+8. **Groups**: press None on a group, then All. Press Reset. Every switch is on and the view is Close-up.
 
 ---
 

@@ -114,3 +114,14 @@ test('APP-3 the title is taken from the file name without the slicer tail', () =
   assert.equal(App.titleFrom('IR_Harness_0.1mm_PLA_MINI_36m.gcode'), 'IR Harness');
   assert.equal(App.titleFrom('bracket.gcode'), 'bracket');
 });
+
+test('APP-7 the defaults are Close-up with every switch on', () => {
+  const spec = fs.readFileSync(new URL('../SPEC.md', import.meta.url), 'utf8');
+  const block = spec.split('## Details and their switches')[1].match(/```json\n([\s\S]*?)\n```/)[1];
+  const keys = Object.keys(JSON.parse(block));
+  const d = App.defaults();
+  assert.equal(d.view, 'close');
+  assert.deepEqual(Object.keys(d.show).sort(), keys.sort());
+  assert.ok(Object.values(d.show).every(v => v === true));
+  assert.notEqual(App.defaults().show, d.show);
+});

@@ -14,7 +14,7 @@ The look is a technical line drawing: one isometric view, black on white, facts 
 
 - Local: `~/Documents/tools/plate_sheet`
 - Public repo: https://github.com/dattasaurabh82/plate_sheet
-- GitHub Pages: not switched on yet, see [TASKS.md](TASKS.md).
+- Live page: https://dattasaurabh82.github.io/plate_sheet/
 
 ---
 
@@ -44,11 +44,12 @@ The look is a technical line drawing: one isometric view, black on white, facts 
 ### `2026-12-08`
 
 - **License**: MIT.
-- **Repo**: `dattasaurabh82/plate_sheet` on GitHub, branch `main`.
+- **Repo**: `dattasaurabh82/plate_sheet` on GitHub, branch `main`. The page is live at https://dattasaurabh82.github.io/plate_sheet/
+- **README**: no status or note box at the top. The owner removed it.
+- **Page, after a look at how people would use it**: the column follows the work (open, set up, export), the open file is named, Export PDF is pinned at the bottom, the preview can be zoomed, the title field and its switch are one control, groups have None / All, and Reset brings the defaults back.
 
 ---
 
 ## Open questions
 
-- [ ] The Pages address, once Pages is on.
 - [ ] Whether a real part should replace the made-up example plate.

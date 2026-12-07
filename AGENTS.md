@@ -37,6 +37,7 @@ Node 20 or newer. There is no `npm install` step.
 6. **Words.** Plain short sentences. No em dashes and no middle dots, in code, comments, docs and on the sheet.
 7. **Commits.** No tool or AI attribution lines in commits or pull requests.
 8. **Private files stay out.** Only the made-up plate in `fixtures/` is committed. No real project gcode.
+9. **README.** No status or note box at the top of the README.
 
 ---
 

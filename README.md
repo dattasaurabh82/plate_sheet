@@ -55,7 +55,7 @@ One gcode file in, one technical sheet out: an isometric line drawing of the par
 
 1. **Open the page.** Build it with `npm run build` and open `dist/index.html`. An example plate shows.
 2. **Drop a gcode file** on the page, or press Open gcode.
-3. **Set it up.** Edit the title, pick the view, switch details on and off.
+3. **Set it up.** Edit the title, pick the view, switch details on and off. Zoom in to read the small text.
 4. **Export.** Press Export PDF.
 
 > [!TIP]
@@ -68,7 +68,7 @@ One gcode file in, one technical sheet out: an isometric line drawing of the par
 - **Header**: title, file name.
 - **Side block**: Print, Settings, Temperatures, Parts, File, Sheet. With all six off the side block is gone and the drawing gets the room.
 
-The page remembers the switches in the browser.
+Each group has a None / All button, and Reset brings every switch back. The page remembers the switches in the browser.
 
 ---
 
@@ -93,8 +93,8 @@ npm test
 ```
 
 ```text
-# tests 24
-# pass 24
+# tests 25
+# pass 25
 # fail 0
 ```
 
@@ -103,7 +103,7 @@ npm run build
 ```
 
 ```text
-dist/index.html 105 KB
+dist/index.html 111 KB
 ```
 
 ### How it works

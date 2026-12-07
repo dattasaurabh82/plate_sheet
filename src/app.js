@@ -25,3 +25,10 @@ export function sheet(job, opts) { return Sheet.build(job.parsed, job.model, job
 // the built-in example: a finished job without the gcode text
 export function pack(job) { return { model: G.pack(job.model), meta: job.meta }; }
 export function unpack(o) { return { parsed: null, model: G.unpack(o.model), meta: o.meta }; }
+// the starting options: Close-up, every detail on. The page uses this for start and for Reset.
+export function defaults() {
+  var show = {};
+  ['bed', 'grid', 'bedNotes', 'front', 'brim', 'dims', 'title', 'fileTab', 'print', 'settings', 'temperatures', 'parts', 'file', 'sheet']
+    .forEach(function (k) { show[k] = true; });
+  return { view: 'close', show: show };
+}

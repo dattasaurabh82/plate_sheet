@@ -2,5 +2,4 @@ dist/
 node_modules/
 .DS_Store
 fixtures/Innner-small-new-contractions+90%_0.4n_0.15mm_PLA_MINI_1h27m.gcode
-.gitignore
 fixtures/IR_Harness_0.1mm_PLA_MINI_36m.gcode

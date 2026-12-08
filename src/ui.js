@@ -87,6 +87,8 @@ function show(job, name, isExample) {
   if (isExample) { var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'Example'; $('fname').appendChild(tag); }
   // bed switches only work when the file states the bed
   switches.forEach(function (el) { if (el.dataset.needs === 'bed') el.disabled = !job.meta.bed; });
+  // the supports switch only works when the file has supports
+  switches.forEach(function (el) { if (el.dataset.needs === 'supports') el.disabled = !(job.model.supports && job.model.supports.length); });
   syncGroups();
   zoomTo(-1);
   draw();

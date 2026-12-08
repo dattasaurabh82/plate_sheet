@@ -22,6 +22,7 @@ It runs in the browser from a single HTML file. Nothing is uploaded and nothing 
 - **Chain**: one unbroken run of extruding moves.
 - **Outer wall**: a closed chain the slicer labels as the outside wall of the part.
 - **Slab**: neighbouring layers with the same outline, merged into one solid.
+- **Support block**: one connected clump of support paths, seen over all layers.
 - **Patch**: the part of the bed shown in the Close-up view, cut on the bed grid.
 - **Primitive**: one drawing instruction of the sheet, in paper millimetres.
 - **Detail**: a group of primitives that one switch turns on or off.
@@ -37,6 +38,7 @@ It runs in the browser from a single HTML file. Nothing is uploaded and nothing 
 - **READ-3** Every print fact comes from the file or is left out. A row without a value does not appear.
 - **READ-4** Temperatures come from the slicer's settings comments. Without them they come from the heating commands `M104`, `M109`, `M140`, `M190`.
 - **READ-5** Binary gcode (`.bgcode`) is recognised and refused with a message that says what to do.
+- **READ-6** The filament that goes into supports is summed from the moves the slicer labels as support. A file with such moves has supports on, whatever its settings comments say.
 
 ### SHAPE, from toolpaths to solids
 
@@ -45,11 +47,13 @@ It runs in the browser from a single HTML file. Nothing is uploaded and nothing 
 - **SHAPE-3** Parts follow the slicer's object labels. Without labels, layers that touch form one part. A part size is the toolpath size plus the line width, when the file states the width.
 - **SHAPE-4** On the first layer, brim and skirt are told apart: brim loops sit against the part, a skirt stands clear of it.
 - **SHAPE-5** When the file has no wall labels, only the outer shell of every layer is used (no holes), and a loop that stands more than 1 mm clear of everything inside it is treated as a skirt.
+- **SHAPE-6** Support paths are open lines, not walls. Per layer they are painted onto a 0.4 mm grid, and lines that lie about 2 mm apart or closer grow together. Every connected area, seen over all layers, is one support block. It reaches from the height where most of it starts to its highest layer. Files without labels have no support blocks.
 
 ### VIEW, the line drawing
 
 - **VIEW-1** One isometric view from the front left, above the bed. Lines hidden behind or under a part are not drawn.
 - **VIEW-2** The small steps of a sloped surface are not drawn layer by layer. Real steps and edges are.
+- **VIEW-3** A support block is drawn as a dashed box: its outline at the top, its outline at the bottom, and its two outer side lines. A block lower than 0.6 mm gets the top outline only. Support boxes are drawn through the parts. They hide nothing and nothing hides them.
 
 ### SHEET, the page
 
@@ -88,6 +92,7 @@ The page sends these keys in `show`. A key that is missing counts as on.
   "bedNotes": "bed size (Whole bed) or patch position (Close-up)",
   "front": "front arrow",
   "brim": "brim and skirt lines",
+  "supports": "support boxes, dashed",
   "dims": "width, depth and height of every part",
   "title": "title, top left",
   "fileTab": "file name tab, top right",
@@ -136,7 +141,9 @@ The page sends these keys in `show`. A key that is missing counts as on.
 ]
 ```
 
-Tags in use: `grid`, `bed`, `skirt`, `brim`, `edge`, `outline`, `bednote`, `front`, `dim`, `frame`, `title`, `tab`, `side`.
+A `poly` can carry `dash` too.
+
+Tags in use: `grid`, `bed`, `skirt`, `brim`, `edge`, `support`, `outline`, `bednote`, `front`, `dim`, `frame`, `title`, `tab`, `side`.
 
 ---
 
@@ -152,6 +159,7 @@ Run these in a browser after a change to [src/ui.js](src/ui.js) or [src/page.htm
 6. **Flow**: the column shows the file name under Open gcode. Scroll the switches. Export PDF stays at the bottom.
 7. **Title**: switch Title off. The title leaves the sheet and the title field is greyed out.
 8. **Groups**: press None on a group, then All. Press Reset. Every switch is on and the view is Close-up.
+9. **Supports**: with the example plate the Supports switch is greyed out. Open a gcode sliced with supports. Dashed boxes show where they are, and Settings says `drawn dashed`. Switch Supports off: the boxes and those two words go, nothing else changes.
 
 ---
 

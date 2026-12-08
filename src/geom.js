@@ -197,6 +197,120 @@ function shells(loops, skirts) {
   return out;
 }
 
+// ---- supports ----
+// Support paths are open zigzag lines, there is no wall to follow. Every layer is painted onto a grid,
+// lines that lie close grow together, and each connected area over all layers is one block.
+function simplifyLoop(p, tol) { // closed loop [x,y,...], Douglas-Peucker between its two farthest points
+  var n = p.length / 2, far = 0, fd = -1, i;
+  for (i = 1; i < n; i++) { var d0 = Math.hypot(p[2 * i] - p[0], p[2 * i + 1] - p[1]); if (d0 > fd) { fd = d0; far = i; } }
+  var keep = new Uint8Array(n); keep[0] = keep[far] = 1;
+  var todo = [[0, far], [far, n]];
+  while (todo.length) {
+    var seg = todo.pop(), a = seg[0], b = seg[1], m = -1, md = tol;
+    var ax = p[2 * (a % n)], ay = p[2 * (a % n) + 1], bx = p[2 * (b % n)], by = p[2 * (b % n) + 1], l = Math.hypot(bx - ax, by - ay) || 1;
+    for (i = a + 1; i < b; i++) {
+      var d = Math.abs((p[2 * (i % n)] - ax) * (by - ay) - (p[2 * (i % n) + 1] - ay) * (bx - ax)) / l;
+      if (d > md) { md = d; m = i; }
+    }
+    if (m >= 0) { keep[m % n] = 1; todo.push([a, m], [m, b]); }
+  }
+  var o = []; for (i = 0; i < n; i++) if (keep[i]) o.push(p[2 * i], p[2 * i + 1]);
+  return o;
+}
+function supportBlocks(chains) {
+  var byZ = new Map(), i, j, k, o, p;
+  var bb = [Infinity, Infinity, -Infinity, -Infinity];
+  for (i = 0; i < chains.length; i++) {
+    var c = chains[i];
+    if (c.kind !== 'support' || c.z <= 0 || c.pts.length < 4) continue;
+    var zk = Math.round(c.z * 1000), list = byZ.get(zk);
+    if (!list) byZ.set(zk, list = []);
+    list.push(c);
+    for (j = 0, p = c.pts; j < p.length; j += 2) { bb[0] = Math.min(bb[0], p[j]); bb[1] = Math.min(bb[1], p[j + 1]); bb[2] = Math.max(bb[2], p[j]); bb[3] = Math.max(bb[3], p[j + 1]); }
+  }
+  if (!byZ.size) return [];
+  // the grid: 0.4 mm cells, coarser only when the supports cover a very large area
+  var cell = Math.max(0.4, Math.sqrt((bb[2] - bb[0] + 4) * (bb[3] - bb[1] + 4) / 3e6));
+  var R = Math.max(1, Math.round(1.2 / cell)), E = R - 1, M = R + 2;   // grow by R cells, then shrink by E
+  var W = Math.ceil((bb[2] - bb[0]) / cell) + 2 * M + 1, H = Math.ceil((bb[3] - bb[1]) / cell) + 2 * M + 1;
+  function disc(r) { var d = []; for (var y = -r; y <= r; y++) for (var x = -r; x <= r; x++) if (x * x + y * y <= r * r + 1) d.push(y * W + x); return d; }
+  var DR = disc(R), DE = disc(E);
+  var g = new Uint8Array(W * H), zmin = new Float32Array(W * H).fill(1e9), zmax = new Float32Array(W * H);
+  var zs = Array.from(byZ.keys()).sort(function (a, b) { return a - b; });
+  // the usual step between two support layers
+  var steps = new Map(), dz = 0.2, best = 0;
+  for (i = 1; i < zs.length; i++) { var st = zs[i] - zs[i - 1], cnt = (steps.get(st) || 0) + 1; steps.set(st, cnt); if (cnt > best) { best = cnt; dz = st / 1000; } }
+  for (i = 0; i < zs.length; i++) {
+    var z = zs[i] / 1000, cs = byZ.get(zs[i]), x0 = W, x1 = -1, y0 = H, y1 = -1;
+    for (j = 0; j < cs.length; j++) {
+      p = cs[j].pts;
+      for (k = 2; k < p.length; k += 2) {
+        var len = Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]), n = Math.max(1, Math.ceil(len / (cell * 0.5)));
+        for (var s = 0; s <= n; s++) {
+          var cx = Math.round((p[k - 2] + (p[k] - p[k - 2]) * s / n - bb[0]) / cell) + M, cy = Math.round((p[k - 1] + (p[k + 1] - p[k - 1]) * s / n - bb[1]) / cell) + M;
+          var at = cy * W + cx;
+          for (o = 0; o < DR.length; o++) g[at + DR[o]] = 1;
+          if (cx < x0) x0 = cx; if (cx > x1) x1 = cx; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy;
+        }
+      }
+    }
+    if (x1 < 0) continue;
+    x0 -= R; x1 += R; y0 -= R; y1 += R;
+    for (var yy = y0; yy <= y1; yy++) for (var xx = x0; xx <= x1; xx++) {
+      var q = yy * W + xx;
+      if (!g[q]) continue;
+      var full = true;
+      for (o = 0; o < DE.length; o++) if (!g[q + DE[o]]) { full = false; break; }
+      if (full) { if (z < zmin[q]) zmin[q] = z; if (z > zmax[q]) zmax[q] = z; }
+    }
+    for (yy = y0; yy <= y1; yy++) g.fill(0, yy * W + x0, yy * W + x1 + 1);
+  }
+  // connected areas
+  var lab = new Int32Array(W * H).fill(-1), out = [], id = 0;
+  for (i = 0; i < lab.length; i++) {
+    if (zmax[i] <= 0 || lab[i] >= 0) continue;
+    var stack = [i], cells = [], top = 0, hist = new Map();
+    lab[i] = id;
+    while (stack.length) {
+      var cc = stack.pop(); cells.push(cc);
+      if (zmax[cc] > top) top = zmax[cc];
+      var hb = Math.round(zmin[cc] * 5); hist.set(hb, (hist.get(hb) || 0) + 1);
+      var nb = [cc - 1, cc + 1, cc - W, cc + W];
+      for (j = 0; j < 4; j++) if (zmax[nb[j]] > 0 && lab[nb[j]] < 0) { lab[nb[j]] = id; stack.push(nb[j]); }
+    }
+    var mine = id++;
+    if (cells.length * cell * cell < 2.5) continue;      // a crumb, not worth a box
+    // the bottom is the level most of the area starts at, not its single lowest cell
+    var mode = 0, mc = -1;
+    hist.forEach(function (cnt2, b) { if (cnt2 > mc) { mc = cnt2; mode = b; } });
+    var zb = Math.max(0, mode / 5 - dz);
+    // walk the border of the area, cell edge by cell edge
+    var next = new Map();
+    function edge(a, b) { var l = next.get(a); if (l) l.push(b); else next.set(a, [b]); }
+    for (j = 0; j < cells.length; j++) {
+      var ck = cells[j], ex = ck % W, ey = (ck - ex) / W, V = W + 1;
+      if (lab[ck - W] !== mine) edge(ey * V + ex, ey * V + ex + 1);
+      if (lab[ck + 1] !== mine) edge(ey * V + ex + 1, (ey + 1) * V + ex + 1);
+      if (lab[ck + W] !== mine) edge((ey + 1) * V + ex + 1, (ey + 1) * V + ex);
+      if (lab[ck - 1] !== mine) edge((ey + 1) * V + ex, ey * V + ex);
+    }
+    while (next.size) {
+      var start = next.keys().next().value, a = start, pts = [];
+      do {
+        var ends = next.get(a), b2 = ends.pop();
+        if (!ends.length) next.delete(a);
+        var vx = a % (W + 1), vy = (a - vx) / (W + 1);
+        pts.push(bb[0] + (vx - M - 0.5) * cell, bb[1] + (vy - M - 0.5) * cell);
+        a = b2;
+      } while (a !== start && next.has(a));
+      if (pts.length < 8) continue;
+      pts = simplifyLoop(pts, cell * 1.05);
+      if (pts.length >= 6) out.push({ pts: pts, bb: bboxOf(pts), z0: zb, z1: top });
+    }
+  }
+  return out;
+}
+
 export function build(parsed) {
   var chains = parsed.chains, typed = parsed.typed, i, j;
   var byZ = new Map();
@@ -332,7 +446,8 @@ export function build(parsed) {
     bb[2] = Math.max(bb[2], p.bb[2]); bb[3] = Math.max(bb[3], p.bb[3]); zTop = Math.max(zTop, p.z1);
   });
 
-  return { slabs: slabs, layers: layers.length, brim: brim, skirt: skirt, parts: parts, bbox: bb, zTop: zTop, typed: typed };
+  return { slabs: slabs, layers: layers.length, brim: brim, skirt: skirt, parts: parts, bbox: bb, zTop: zTop, typed: typed,
+    supports: typed ? supportBlocks(chains) : [] };
 }
 
 // ---- a compact copy of a model, for the built-in example ----
@@ -344,7 +459,8 @@ export function pack(m) {
     slabs: m.slabs.map(function (s) {
       return { z0: s.z0, z1: s.z1, layers: s.layers, c: s.contours.map(function (c) { return { p: r3(c.pts), h: c.holes.map(function (h) { return r3(h.pts); }), part: c.part ? c.part.id : 0 }; }) };
     }),
-    brim: m.brim.map(function (b) { return r3(b.pts); }), skirt: m.skirt.map(function (b) { return r3(b.pts); })
+    brim: m.brim.map(function (b) { return r3(b.pts); }), skirt: m.skirt.map(function (b) { return r3(b.pts); }),
+    supports: (m.supports || []).map(function (b) { return { z0: b.z0, z1: b.z1, p: r3(b.pts) }; })
   };
 }
 export function unpack(o) {
@@ -357,5 +473,6 @@ export function unpack(o) {
     return { z0: s.z0, z1: s.z1, layers: s.layers, contours: contours, loops: loops, index: segIndex(loops) };
   });
   function flat(a) { return a.map(function (p) { return { pts: p, bb: bboxOf(p) }; }); }
-  return { slabs: slabs, layers: o.layers, brim: flat(o.brim), skirt: flat(o.skirt), parts: parts, bbox: o.bbox, zTop: o.zTop, typed: o.typed };
+  return { slabs: slabs, layers: o.layers, brim: flat(o.brim), skirt: flat(o.skirt), parts: parts, bbox: o.bbox, zTop: o.zTop, typed: o.typed,
+    supports: (o.supports || []).map(function (b) { return { pts: b.p, bb: bboxOf(b.p), z0: b.z0, z1: b.z1 }; }) };
 }

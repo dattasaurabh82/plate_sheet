@@ -54,6 +54,11 @@ The look is a technical line drawing: one isometric view, black on white, facts 
   - A local MCP server without dependencies is doable. A prototype of about 130 lines exported a correct PDF and worked with the official MCP client. It was not kept.
   - WebMCP works behind a flag in Chrome, but it is still a trial, it needs a token for normal visitors, and it cannot carry the gcode file.
 
+- **Supports are drawn as dashed boxes**, one per clump of support, through the parts. The owner chose this from a mock on two real plates.
+- **Why not solid support bodies**: supports sit under the part. In the fixed view they would be hidden almost everywhere, on the checked frames 94 to 100 percent of the support lies inside the part's own outline. Dashed lines are the usual way to draw hidden things.
+- **Why one box per clump**: splitting a clump by height gave 40 to 50 small boxes on one plate and read as smudges. One box per clump gave 8 to 11.
+- **Black dashes, finer than the skirt's.** Grey was the other option and was not taken.
+
 ---
 
 ## Open questions

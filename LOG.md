@@ -29,3 +29,8 @@ Newest at the bottom. One entry per sitting: what was done, what was decided, wh
 - The status box at the top of the README is gone and stays gone.
 - Next: T-04.
 - Looked at AI control: an API, a command line tool, a local MCP server and WebMCP. Decided to keep it a simple website for now. Findings are in [CONTEXT.md](CONTEXT.md), the ideas are parked in [TASKS.md](TASKS.md) as P-01 and P-02.
+- Supports. The reader already labelled support paths and the shape builder dropped them. Now every clump of support is one block and shows as a dashed box drawn through the parts: READ-6, SHAPE-6 and VIEW-3 in [SPEC.md](SPEC.md). The Drawing group has a Supports switch, greyed out for a file without supports. Settings states the support filament, and says `drawn dashed` while the boxes show.
+- A mock came first, on two real plates sliced with supports. Splitting a clump by height gave 40 to 50 small boxes on one plate and read as smudges. One box per clump gave 8 to 11 and reads well. The owner picked that one.
+- Tests are in [test/support.test.js](test/support.test.js). They build their own made-up plate with supports, [fixtures/make.js](fixtures/make.js) is unchanged. `npm test` passes, 30 tests. Browser check run in Chrome from the built file: switch, greyed out state, export, Reset and the group buttons.
+- Not done: the picture `assets/app.png` in the README still shows the page without the Supports switch.
+- Next: T-17 and T-18, then T-04.

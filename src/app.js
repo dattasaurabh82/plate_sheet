@@ -28,7 +28,7 @@ export function unpack(o) { return { parsed: null, model: G.unpack(o.model), met
 // the starting options: Close-up, every detail on. The page uses this for start and for Reset.
 export function defaults() {
   var show = {};
-  ['bed', 'grid', 'bedNotes', 'front', 'brim', 'dims', 'title', 'fileTab', 'print', 'settings', 'temperatures', 'parts', 'file', 'sheet']
+  ['bed', 'grid', 'bedNotes', 'front', 'brim', 'supports', 'dims', 'title', 'fileTab', 'print', 'settings', 'temperatures', 'parts', 'file', 'sheet']
     .forEach(function (k) { show[k] = true; });
   return { view: 'close', show: show };
 }

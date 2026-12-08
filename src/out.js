@@ -17,7 +17,7 @@ export function toSVG(sheet) {
     } else if (p.k === 'poly') {
       d = [];
       for (i = 0; i < p.a.length; i += 2) d.push((i ? 'L' : 'M') + f(p.a[i]) + ' ' + f(p.a[i + 1]));
-      s.push('<path d="' + d.join('') + '" fill="none" stroke="' + grayHex(p.g) + '" stroke-width="' + p.w + '" stroke-linecap="round" stroke-linejoin="round"/>');
+      s.push('<path d="' + d.join('') + '" fill="none" stroke="' + grayHex(p.g) + '" stroke-width="' + p.w + '" stroke-linecap="round" stroke-linejoin="round"' + (p.dash ? ' stroke-dasharray="' + p.dash.join(' ') + '"' : '') + '/>');
     } else if (p.k === 'text') {
       var fs = p.size * PT;
       if (p.bg) {

@@ -27,6 +27,7 @@ export function extent(model, extra) {
   }
   model.slabs.forEach(function (s) { addLoops(s.contours, s.z0, s.z1); });
   addLoops(model.brim, 0, 0); addLoops(model.skirt, 0, 0);
+  (model.supports || []).forEach(function (b) { addLoops([b], b.z0, b.z1); });
   if (extra) for (var i = 0; i < extra.length; i += 2) add(extra[i], extra[i + 1], 0);
   return { all: b };
 }

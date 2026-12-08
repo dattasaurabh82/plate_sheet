@@ -19,6 +19,10 @@ Open first, done after. Related tasks sit next to each other. The format and the
   - Files: src/parse.js, src/meta.js, fixtures/make.js, test/read.test.js
   - Done when: each slicer has a fixture style in `make()` that mirrors a real header, and its facts are read
   - Notes: so far only PrusaSlicer 2.9.7 files were checked by eye. Never commit the real files.
+- [ ] **T-18** Check supports from other slicers, and tree supports
+  - Spec: READ-2, SHAPE-6
+  - Files: src/parse.js, src/geom.js, test/support.test.js
+  - Notes: only the grid supports of PrusaSlicer 2.9.7 were checked by eye. Never commit the real files.
 - [ ] **T-05** Read the line width for Cura and Orca so part sizes are true
   - Spec: SHAPE-3
   - Files: src/meta.js, test/read.test.js
@@ -43,6 +47,11 @@ Open first, done after. Related tasks sit next to each other. The format and the
 - [ ] **T-10** Draw thin walls that the slicer prints as one open line
   - Spec: SHAPE-1
   - Files: src/geom.js, test/read.test.js
+
+- [ ] **T-17** Split a support box where its height jumps
+  - Spec: SHAPE-6, needs a spec change first
+  - Files: src/geom.js, test/support.test.js
+  - Notes: a box runs from where most of a clump starts to its highest point, so it can be taller than the real support. A first try that split a clump by height gave 40 to 50 small boxes on a real plate and read as smudges. Split only on a clear step, and keep the count low.
 
 ### Sheet
 
@@ -82,3 +91,4 @@ Do not start these without the owner saying so. The reasons are in [CONTEXT.md](
 - [x] **D-14** Title field and its switch as one control (APP-6, was T-15)
 - [x] **D-15** All or none per group, Reset, `App.defaults()` as the one source of defaults (APP-7, was T-16)
 - [x] **D-16** GitHub Pages is on and the workflow deploys the page (was T-02)
+- [x] **D-17** Supports: one dashed box per clump with its own switch, support filament in the side block (READ-6, SHAPE-6, VIEW-3)

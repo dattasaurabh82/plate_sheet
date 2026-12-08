@@ -66,7 +66,7 @@ https://github.com/user-attachments/assets/7a055d9c-61f4-4dcc-bdbf-d91f41bd7c42
 ### What you can switch off
 
 - **View**: Close-up (a patch of the bed around the parts, the default) or Whole bed.
-- **Drawing**: bed outline, bed grid, bed size and position, front arrow, brim and skirt, part sizes.
+- **Drawing**: bed outline, bed grid, bed size and position, front arrow, brim and skirt, supports, part sizes. Supports show as dashed boxes, and the switch is greyed out when the file has none.
 - **Header**: title, file name.
 - **Side block**: Print, Settings, Temperatures, Parts, File, Sheet. With all six off the side block is gone and the drawing gets the room.
 
@@ -168,6 +168,7 @@ The workflow in [.github/workflows/pages.yml](.github/workflows/pages.yml) runs 
 - Part sizes are the bounding box of each part.
 - On a crowded plate the size lines get busy. Switch Part sizes off.
 - Files without wall labels show a brim as a thin flange under the part.
+- A support box runs from where most of a clump of support starts to its highest point. It can be taller than the real support.
 
 All of these are tasks in [TASKS.md](TASKS.md).
 

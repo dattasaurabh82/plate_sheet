@@ -73,6 +73,10 @@ export function read(parsed, model) {
   M.skirts = num(get('skirts', 'skirt_loops'));
   var sup = get('support_material', 'enable_support');
   if (sup != null) M.supports = /^(1|true)$/i.test(sup.trim());
+  // filament that went into supports, from the moves the slicer labels as support
+  var supE = 0;
+  (parsed.chains || []).forEach(function (c) { if (c.kind === 'support' && c.e > 0) supE += c.e; });
+  if (supE > 0) { M.supportM = supE / 1000; M.supports = true; }
   M.extW = num(get('external perimeters extrusion width', 'external_perimeter_extrusion_width', 'outer_wall_line_width'));
   if (!(M.extW > 0)) M.extW = undefined;
 
@@ -140,7 +144,7 @@ export function rows(M, extra) {
     ['Walls', M.walls],
     ['Brim', M.brim != null ? (M.brim > 0 ? trimNum(M.brim, 1) + ' mm' : 'off') : null],
     ['Skirt', M.skirts != null ? (M.skirts > 0 ? M.skirts + (M.skirts === 1 ? ' loop' : ' loops') : 'off') : null],
-    ['Supports', M.supports != null ? (M.supports ? 'on' : 'off') : null]
+    ['Supports', M.supports != null ? (M.supports ? ['on', M.supportM != null ? trimNum(M.supportM, 2) + ' m' : null, extra && extra.supportsDrawn ? 'drawn dashed' : null].filter(Boolean).join(', ') : 'off') : null]
   ]);
   function temp(a, b) {
     if (a != null && b != null && a !== b) return trimNum(a, 0) + ' \u00b0C first layer, then ' + trimNum(b, 0) + ' \u00b0C';

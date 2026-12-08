@@ -144,7 +144,8 @@ export function rows(M, extra) {
     ['Walls', M.walls],
     ['Brim', M.brim != null ? (M.brim > 0 ? trimNum(M.brim, 1) + ' mm' : 'off') : null],
     ['Skirt', M.skirts != null ? (M.skirts > 0 ? M.skirts + (M.skirts === 1 ? ' loop' : ' loops') : 'off') : null],
-    ['Supports', M.supports != null ? (M.supports ? ['on', M.supportM != null ? trimNum(M.supportM, 2) + ' m' : null, extra && extra.supportsDrawn ? 'drawn in blue' : null].filter(Boolean).join(', ') : 'off') : null]
+    ['Supports', M.supports != null ? (M.supports ? ['on', M.supportM != null ? trimNum(M.supportM, 2) + ' m' : null].filter(Boolean).join(', ') : 'off') : null,
+      extra && extra.supportsDrawn ? 'accent' : null]   // 'accent': the row is set in the colour of the support boxes
   ]);
   function temp(a, b) {
     if (a != null && b != null && a !== b) return trimNum(a, 0) + ' \u00b0C first layer, then ' + trimNum(b, 0) + ' \u00b0C';

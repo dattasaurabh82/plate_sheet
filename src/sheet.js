@@ -122,7 +122,9 @@ export function build(parsed, model, M, o) {
   function line(a, b, st) { push({ k: 'segs', a: [a[0], a[1], b[0], b[1]], w: (st || DIM).w, g: (st || DIM).g }); }
   function text(x, y, s, opt) {
     opt = opt || {};
-    push({ k: 'text', x: x, y: y, s: s, size: opt.size || TS, bold: !!opt.bold, g: opt.g || 0, anchor: opt.anchor || 'start', bg: !!opt.bg, w: textW(s, opt.size || TS) });
+    var t = { k: 'text', x: x, y: y, s: s, size: opt.size || TS, bold: !!opt.bold, g: opt.g || 0, anchor: opt.anchor || 'start', bg: !!opt.bg, w: textW(s, opt.size || TS) };
+    if (opt.c) t.c = opt.c;
+    push(t);
   }
   function unit(a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; }
 
@@ -254,8 +256,9 @@ export function build(parsed, model, M, o) {
     text(x, y, gr.title, { size: 6.2, bold: true });
     y += lh + 0.9;
     gr.rows.forEach(function (r) {
-      text(x, y, r[0], { size: vs, g: 0.42 });
-      wrap(String(r[1]), vs, valW).forEach(function (ln, k) { if (k) y += lh - 0.5; text(vxp, y, ln, { size: vs }); });
+      var acc = r[2] === 'accent' ? SUP.c : null;   // the Supports row is the key to the blue boxes
+      text(x, y, r[0], { size: vs, g: 0.42, c: acc });
+      wrap(String(r[1]), vs, valW).forEach(function (ln, k) { if (k) y += lh - 0.5; text(vxp, y, ln, { size: vs, c: acc }); });
       y += lh;
     });
   });

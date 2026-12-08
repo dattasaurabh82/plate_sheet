@@ -33,5 +33,6 @@ Newest at the bottom. One entry per sitting: what was done, what was decided, wh
 - A mock came first, on two real plates sliced with supports. Splitting a clump by height gave 40 to 50 small boxes on one plate and read as smudges. One box per clump gave 8 to 11 and reads well. The owner picked that one.
 - Tests are in [test/support.test.js](test/support.test.js). They build their own made-up plate with supports, [fixtures/make.js](fixtures/make.js) is unchanged. `npm test` passes, 30 tests. Browser check run in Chrome from the built file: switch, greyed out state, export, Reset and the group buttons.
 - Support boxes are blue now, the one accent colour of the sheet: SHEET-6 and VIEW-3 changed in [SPEC.md](SPEC.md), a primitive can carry a colour `c`. Black dashes had competed with the part's edges on a busy part. The owner chose blue from a mock. Settings says `drawn in blue`.
+- The Supports line in Settings is blue while the boxes show. It replaces the words `drawn in blue`, the owner asked for the colour to do the talking.
 - Not done: the picture `assets/app.png` in the README still shows the page without the Supports switch.
 - Next: T-17 and T-18, then T-04.

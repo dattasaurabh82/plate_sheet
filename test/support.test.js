@@ -84,8 +84,12 @@ test('SHEET-5 the supports switch removes the support boxes and nothing else', (
   const tags = s => [...new Set(s.prims.map(p => p.tag))].sort();
   assert.ok(tags(on).includes('support'));
   assert.deepEqual(tags(off), tags(on).filter(t => t !== 'support'));
-  assert.ok(texts(on).some(s => s.endsWith('drawn in blue')));
-  assert.ok(!texts(off).some(s => s.includes('drawn in blue')));
+  // the Supports line of the side block is blue while the boxes show, and says nothing about colour
+  const value = 'on, ' + (+(made.sup / 1000).toFixed(2)) + ' m';
+  const blueTexts = s => s.prims.filter(p => p.k === 'text' && p.c).map(p => p.s);
+  assert.deepEqual(blueTexts(on), ['Supports', value]);
+  assert.equal(blueTexts(off).length, 0);
+  assert.ok(texts(off).includes(value) && !texts(on).concat(texts(off)).some(s => /blue|dashed/.test(s)));
   assert.equal(on.prims.length - tagged(on, 'support').length, off.prims.length);
   assert.ok(!tags(sheet({}, bare)).includes('support'));
 });
@@ -104,9 +108,11 @@ test('OUT-1 a dashed outline is dashed on screen and in the PDF', async () => {
 test('SHEET-6 blue is for the support boxes and for nothing else', () => {
   const coloured = svg => new Set((svg.match(/#[0-9a-f]{6}/g) || []).filter(c => !(c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7))));
   const on = sheet({});
-  for (const p of on.prims) assert.equal(p.c !== undefined, p.tag === 'support', p.tag);
+  const value = 'on, ' + (+(made.sup / 1000).toFixed(2)) + ' m';
+  for (const p of on.prims) assert.equal(p.c !== undefined, p.tag === 'support' || (p.k === 'text' && (p.s === 'Supports' || p.s === value)), p.tag + ' ' + (p.s || ''));
+  assert.equal(Out.content(on).split(BLUE.join(' ') + ' rg').length - 1, 2);
   assert.deepEqual([...coloured(Out.toSVG(on))], [BLUE_HEX]);
   assert.equal(coloured(Out.toSVG(sheet({ show: { supports: false } }))).size, 0);
   assert.equal(coloured(Out.toSVG(sheet({}, bare))).size, 0);
-  assert.ok(!Out.content(sheet({}, bare)).includes(' RG'));
+  assert.ok(!Out.content(sheet({}, bare)).includes(' RG') && !Out.content(sheet({}, bare)).includes(' rg'));
 });

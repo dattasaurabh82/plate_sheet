@@ -4,7 +4,7 @@
   <img src="assets/app.png" alt="Plate Sheet: switches on the left, the A4 sheet with an isometric line drawing on the right" width="920">
 </p> -->
 
-### View it here: [plate_sheet](https://dattasaurabh82.github.io/plate_sheet/) 🌐
+###  🌐 View it here: [plate_sheet](https://dattasaurabh82.github.io/plate_sheet/)
 
 ---
 
@@ -15,6 +15,8 @@ One gcode file in, one technical sheet out: an isometric line drawing of the par
 ![node](https://img.shields.io/badge/node-20%2B-black)
 ![tests](https://img.shields.io/badge/tests-node%3Atest-black)
 ![license](https://img.shields.io/badge/license-MIT-black)
+
+https://github.com/user-attachments/assets/7a055d9c-61f4-4dcc-bdbf-d91f41bd7c42
 
 ---
 ## Contents

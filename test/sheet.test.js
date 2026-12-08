@@ -79,7 +79,7 @@ test('SHEET-5 every switch removes its own detail and nothing else', () => {
   assert.ok(!tags(none).has('side'), 'no side block at all');
 });
 
-test('SHEET-6 black, white and grey only', () => {
+test('SHEET-6 a plate without supports is black, white and grey', () => {
   const s = sheet({});
   for (const p of s.prims) assert.ok(p.g >= 0 && p.g <= 1);
   for (const c of Out.toSVG(s).match(/#[0-9a-f]{6}/g)) assert.ok(c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7), c);

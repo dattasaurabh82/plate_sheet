@@ -96,15 +96,15 @@ export function build(parsed, model, M, o) {
   TAG = 'skirt'; if (V.skirt.length) push({ k: 'segs', a: toPaper(V.skirt), w: 0.1, g: 0, dash: [0.7, 0.5] });
   TAG = 'brim'; if (V.brim.length) push({ k: 'segs', a: toPaper(V.brim), w: 0.1, g: 0 });
   TAG = 'edge'; if (V.edge.length) push({ k: 'segs', a: toPaper(V.edge), w: 0.15 * lw, g: 0 });
-  // support boxes: dashed, drawn through the parts. They hide nothing and nothing hides them.
+  // support boxes: dashed and in the one accent colour, drawn through the parts. They hide nothing and nothing hides them.
   TAG = 'support';
-  var SUP = { w: 0.09, g: 0, dash: [0.55, 0.35] }, supDrawn = false;
+  var SUP = { w: 0.13, g: 0, c: [0.16, 0.42, 0.86], dash: [0.55, 0.35] }, supDrawn = false;
   if (on('supports')) (model.supports || []).forEach(function (b) {
     var l = b.pts, n = l.length / 2, i;
     function ring(z) { var a = []; for (var k = 0; k <= n; k++) { var q = pp(l[2 * (k % n)], l[2 * (k % n) + 1], z); a.push(q[0], q[1]); } return a; }
-    push({ k: 'poly', a: ring(b.z1), w: SUP.w, g: SUP.g, dash: SUP.dash });
+    push({ k: 'poly', a: ring(b.z1), w: SUP.w, g: SUP.g, c: SUP.c, dash: SUP.dash });
     if (b.z1 - b.z0 > 0.6) {
-      push({ k: 'poly', a: ring(b.z0), w: SUP.w, g: SUP.g, dash: SUP.dash });
+      push({ k: 'poly', a: ring(b.z0), w: SUP.w, g: SUP.g, c: SUP.c, dash: SUP.dash });
       // the two side lines: where the box is widest as seen in the view
       var lo = 0, hi = 0;
       for (i = 1; i < n; i++) {
@@ -112,7 +112,7 @@ export function build(parsed, model, M, o) {
         if (R.vx(l[2 * i], l[2 * i + 1]) > R.vx(l[2 * hi], l[2 * hi + 1])) hi = i;
       }
       var a0 = pp(l[2 * lo], l[2 * lo + 1], b.z0), a1 = pp(l[2 * lo], l[2 * lo + 1], b.z1), b0 = pp(l[2 * hi], l[2 * hi + 1], b.z0), b1 = pp(l[2 * hi], l[2 * hi + 1], b.z1);
-      push({ k: 'segs', a: [a0[0], a0[1], a1[0], a1[1], b0[0], b0[1], b1[0], b1[1]], w: SUP.w, g: SUP.g, dash: SUP.dash });
+      push({ k: 'segs', a: [a0[0], a0[1], a1[0], a1[1], b0[0], b0[1], b1[0], b1[1]], w: SUP.w, g: SUP.g, c: SUP.c, dash: SUP.dash });
     }
     supDrawn = true;
   });

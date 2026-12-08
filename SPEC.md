@@ -53,7 +53,7 @@ It runs in the browser from a single HTML file. Nothing is uploaded and nothing 
 
 - **VIEW-1** One isometric view from the front left, above the bed. Lines hidden behind or under a part are not drawn.
 - **VIEW-2** The small steps of a sloped surface are not drawn layer by layer. Real steps and edges are.
-- **VIEW-3** A support block is drawn as a dashed box: its outline at the top, its outline at the bottom, and its two outer side lines. A block lower than 0.6 mm gets the top outline only. Support boxes are drawn through the parts. They hide nothing and nothing hides them.
+- **VIEW-3** A support block is drawn as a dashed box in the accent colour: its outline at the top, its outline at the bottom, and its two outer side lines. A block lower than 0.6 mm gets the top outline only. Support boxes are drawn through the parts. They hide nothing and nothing hides them.
 
 ### SHEET, the page
 
@@ -62,7 +62,7 @@ It runs in the browser from a single HTML file. Nothing is uploaded and nothing 
 - **SHEET-3** Two views: **Close-up** (default) shows a patch of the bed around the parts and states where the patch sits. **Whole bed** shows the full bed with its size.
 - **SHEET-4** Bed outline, grid, bed notes and front arrow appear only when the file states the bed shape.
 - **SHEET-5** Every detail has a switch. A switch removes its own detail and nothing else. With every side block group off, the side block is gone and the drawing gets the room.
-- **SHEET-6** Black, white and grey only.
+- **SHEET-6** Black, white and grey, and one accent colour: blue, for the support boxes only.
 
 ### OUT, screen and PDF
 
@@ -92,7 +92,7 @@ The page sends these keys in `show`. A key that is missing counts as on.
   "bedNotes": "bed size (Whole bed) or patch position (Close-up)",
   "front": "front arrow",
   "brim": "brim and skirt lines",
-  "supports": "support boxes, dashed",
+  "supports": "support boxes, dashed, blue",
   "dims": "width, depth and height of every part",
   "title": "title, top left",
   "fileTab": "file name tab, top right",
@@ -107,7 +107,7 @@ The page sends these keys in `show`. A key that is missing counts as on.
 
 ## Primitives
 
-`sheet.build` returns a flat list. Units are paper millimetres, y points down. `g` is grey from 0 (black) to 1 (white). `tag` names the detail.
+`sheet.build` returns a flat list. Units are paper millimetres, y points down. `g` is grey from 0 (black) to 1 (white). `c` is an optional colour, `[r, g, b]` with each part from 0 to 1. A line that has it is drawn in that colour instead of its grey. `tag` names the detail.
 
 ```json
 [
@@ -159,7 +159,7 @@ Run these in a browser after a change to [src/ui.js](src/ui.js) or [src/page.htm
 6. **Flow**: the column shows the file name under Open gcode. Scroll the switches. Export PDF stays at the bottom.
 7. **Title**: switch Title off. The title leaves the sheet and the title field is greyed out.
 8. **Groups**: press None on a group, then All. Press Reset. Every switch is on and the view is Close-up.
-9. **Supports**: with the example plate the Supports switch is greyed out. Open a gcode sliced with supports. Dashed boxes show where they are, and Settings says `drawn dashed`. Switch Supports off: the boxes and those two words go, nothing else changes.
+9. **Supports**: with the example plate the Supports switch is greyed out. Open a gcode sliced with supports. Dashed blue boxes show where they are, and Settings says `drawn in blue`. Switch Supports off: the boxes and those two words go, nothing else changes.
 
 ---
 
@@ -167,6 +167,6 @@ Run these in a browser after a change to [src/ui.js](src/ui.js) or [src/page.htm
 
 - Editing the plate, slicing, or sending a print.
 - More than one gcode per sheet.
-- Colour.
+- Colour, apart from the one accent of SHEET-6.
 
 Known gaps and next steps are in [TASKS.md](TASKS.md).

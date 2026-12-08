@@ -92,3 +92,4 @@ Do not start these without the owner saying so. The reasons are in [CONTEXT.md](
 - [x] **D-15** All or none per group, Reset, `App.defaults()` as the one source of defaults (APP-7, was T-16)
 - [x] **D-16** GitHub Pages is on and the workflow deploys the page (was T-02)
 - [x] **D-17** Supports: one dashed box per clump with its own switch, support filament in the side block (READ-6, SHAPE-6, VIEW-3)
+- [x] **D-18** Support boxes in blue, the one accent colour of the sheet (SHEET-6, VIEW-3)

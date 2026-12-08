@@ -3,6 +3,11 @@ var PT = 25.4 / 72;
 
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function f(v) { return (Math.round(v * 1000) / 1000).toString(); }
+// the colour of a line: its own colour when it has one, else its grey
+function strokeHex(p) {
+  if (!p.c) return grayHex(p.g);
+  return '#' + p.c.map(function (v) { var h = Math.round(v * 255).toString(16); return h.length < 2 ? '0' + h : h; }).join('');
+}
 function grayHex(g) { var v = Math.round(g * 255).toString(16); if (v.length < 2) v = '0' + v; return '#' + v + v + v; }
 
 export function toSVG(sheet) {
@@ -13,11 +18,11 @@ export function toSVG(sheet) {
     if (p.k === 'segs') {
       d = [];
       for (i = 0; i < p.a.length; i += 4) d.push('M' + f(p.a[i]) + ' ' + f(p.a[i + 1]) + 'L' + f(p.a[i + 2]) + ' ' + f(p.a[i + 3]));
-      s.push('<path d="' + d.join('') + '" fill="none" stroke="' + grayHex(p.g) + '" stroke-width="' + p.w + '" stroke-linecap="round"' + (p.dash ? ' stroke-dasharray="' + p.dash.join(' ') + '"' : '') + '/>');
+      s.push('<path d="' + d.join('') + '" fill="none" stroke="' + strokeHex(p) + '" stroke-width="' + p.w + '" stroke-linecap="round"' + (p.dash ? ' stroke-dasharray="' + p.dash.join(' ') + '"' : '') + '/>');
     } else if (p.k === 'poly') {
       d = [];
       for (i = 0; i < p.a.length; i += 2) d.push((i ? 'L' : 'M') + f(p.a[i]) + ' ' + f(p.a[i + 1]));
-      s.push('<path d="' + d.join('') + '" fill="none" stroke="' + grayHex(p.g) + '" stroke-width="' + p.w + '" stroke-linecap="round" stroke-linejoin="round"' + (p.dash ? ' stroke-dasharray="' + p.dash.join(' ') + '"' : '') + '/>');
+      s.push('<path d="' + d.join('') + '" fill="none" stroke="' + strokeHex(p) + '" stroke-width="' + p.w + '" stroke-linecap="round" stroke-linejoin="round"' + (p.dash ? ' stroke-dasharray="' + p.dash.join(' ') + '"' : '') + '/>');
     } else if (p.k === 'text') {
       var fs = p.size * PT;
       if (p.bg) {
@@ -51,7 +56,7 @@ export function content(sheet) {
   sheet.prims.forEach(function (p) {
     var i;
     if (p.k === 'segs' || p.k === 'poly') {
-      o.push(X(p.w) + ' w ' + p.g + ' G ' + (p.dash ? '[' + p.dash.map(X).join(' ') + '] 0 d' : '[] 0 d'));
+      o.push(X(p.w) + ' w ' + (p.c ? p.c.join(' ') + ' RG ' : p.g + ' G ') + (p.dash ? '[' + p.dash.map(X).join(' ') + '] 0 d' : '[] 0 d'));
       var parts = [];
       if (p.k === 'segs') for (i = 0; i < p.a.length; i += 4) parts.push(X(p.a[i]) + ' ' + Y(p.a[i + 1]) + ' m ' + X(p.a[i + 2]) + ' ' + Y(p.a[i + 3]) + ' l');
       else for (i = 0; i < p.a.length; i += 2) parts.push(X(p.a[i]) + ' ' + Y(p.a[i + 1]) + (i ? ' l' : ' m'));

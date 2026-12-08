@@ -57,7 +57,7 @@ The look is a technical line drawing: one isometric view, black on white, facts 
 - **Supports are drawn as dashed boxes**, one per clump of support, through the parts. The owner chose this from a mock on two real plates.
 - **Why not solid support bodies**: supports sit under the part. In the fixed view they would be hidden almost everywhere, on the checked frames 94 to 100 percent of the support lies inside the part's own outline. Dashed lines are the usual way to draw hidden things.
 - **Why one box per clump**: splitting a clump by height gave 40 to 50 small boxes on one plate and read as smudges. One box per clump gave 8 to 11.
-- **Black dashes, finer than the skirt's.** Grey was the other option and was not taken.
+- **The boxes are blue.** They were black at first. On a busy part the black dashes competed with the part's own edges, so supports got the one colour on the sheet. Red reads like an error mark and cyan is too faint on white. Everything else stays black, white and grey.
 
 ---
 

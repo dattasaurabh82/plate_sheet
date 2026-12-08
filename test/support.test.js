@@ -1,4 +1,4 @@
-// Supports: READ-6, SHAPE-6, VIEW-3 and the supports switch of SHEET-5. Test names start with the requirement id.
+// Supports: READ-6, SHAPE-6, VIEW-3, the supports switch of SHEET-5 and the accent colour of SHEET-6. Test names start with the requirement id.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -65,11 +65,14 @@ test('SHAPE-6 each clump of support is one block, from where it starts to its to
   assert.ok(near(back[0].z1, job.model.supports[0].z1, 1e-3));
 });
 
-test('VIEW-3 support boxes are dashed and hide nothing', () => {
+const BLUE = [0.16, 0.42, 0.86], BLUE_HEX = '#296bdb';
+
+test('VIEW-3 support boxes are dashed, blue and hide nothing', () => {
   const on = sheet({}), off = sheet({ show: { supports: false } });
   const boxes = tagged(on, 'support');
   assert.equal(boxes.length, 6);                                   // per block: top outline, bottom outline, side lines
-  assert.ok(boxes.every(p => Array.isArray(p.dash) && p.dash.length === 2 && p.g === 0));
+  assert.ok(boxes.every(p => Array.isArray(p.dash) && p.dash.length === 2));
+  for (const p of boxes) assert.deepEqual(p.c, BLUE);
   assert.equal(boxes.filter(p => p.k === 'poly').length, 4);
   assert.ok(boxes.filter(p => p.k === 'segs').every(p => p.a.length === 8));
   for (const tag of ['edge', 'outline', 'brim', 'skirt', 'grid', 'bed']) assert.deepEqual(tagged(on, tag), tagged(off, tag), tag);
@@ -81,8 +84,8 @@ test('SHEET-5 the supports switch removes the support boxes and nothing else', (
   const tags = s => [...new Set(s.prims.map(p => p.tag))].sort();
   assert.ok(tags(on).includes('support'));
   assert.deepEqual(tags(off), tags(on).filter(t => t !== 'support'));
-  assert.ok(texts(on).some(s => s.endsWith('drawn dashed')));
-  assert.ok(!texts(off).some(s => s.includes('drawn dashed')));
+  assert.ok(texts(on).some(s => s.endsWith('drawn in blue')));
+  assert.ok(!texts(off).some(s => s.includes('drawn in blue')));
   assert.equal(on.prims.length - tagged(on, 'support').length, off.prims.length);
   assert.ok(!tags(sheet({}, bare)).includes('support'));
 });
@@ -92,6 +95,18 @@ test('OUT-1 a dashed outline is dashed on screen and in the PDF', async () => {
   const svg = Out.toSVG(s);
   assert.ok(svg.split('stroke-dasharray="0.55 0.35"').length - 1 >= 6);
   assert.ok(!Out.toSVG(sheet({ show: { supports: false } })).includes('stroke-dasharray="0.55 0.35"'));
+  assert.ok(svg.split('stroke="' + BLUE_HEX + '"').length - 1 >= 6);
+  assert.ok(Out.content(s).split(BLUE.join(' ') + ' RG').length - 1 >= 6);
   const pdf = await Out.toPDF(s, 'Plate');
   assert.ok(pdf.length > 1000);
+});
+
+test('SHEET-6 blue is for the support boxes and for nothing else', () => {
+  const coloured = svg => new Set((svg.match(/#[0-9a-f]{6}/g) || []).filter(c => !(c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7))));
+  const on = sheet({});
+  for (const p of on.prims) assert.equal(p.c !== undefined, p.tag === 'support', p.tag);
+  assert.deepEqual([...coloured(Out.toSVG(on))], [BLUE_HEX]);
+  assert.equal(coloured(Out.toSVG(sheet({ show: { supports: false } }))).size, 0);
+  assert.equal(coloured(Out.toSVG(sheet({}, bare))).size, 0);
+  assert.ok(!Out.content(sheet({}, bare)).includes(' RG'));
 });

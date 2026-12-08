@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/7a055d9c-61f4-4dcc-bdbf-d91f41bd7c42
 - **One file.** The whole app is a single HTML file. It runs offline. Nothing is uploaded.
 - **Gcode only.** No STL, no slicer. The shape is rebuilt from the outer wall of every layer.
 - **Nothing assumed.** Bed, front, sizes and settings appear only when the gcode states them.
-- **Vector PDF.** A4 landscape, black and white, standard fonts.
+- **Vector PDF.** A4 landscape, black and white with supports in blue, standard fonts.
 - **No dependencies.** No packages, no bundler, no CDN.
 
 <p align="center">
@@ -66,7 +66,7 @@ https://github.com/user-attachments/assets/7a055d9c-61f4-4dcc-bdbf-d91f41bd7c42
 ### What you can switch off
 
 - **View**: Close-up (a patch of the bed around the parts, the default) or Whole bed.
-- **Drawing**: bed outline, bed grid, bed size and position, front arrow, brim and skirt, supports, part sizes. Supports show as dashed boxes, and the switch is greyed out when the file has none.
+- **Drawing**: bed outline, bed grid, bed size and position, front arrow, brim and skirt, supports, part sizes. Supports show as dashed blue boxes, and the switch is greyed out when the file has none.
 - **Header**: title, file name.
 - **Side block**: Print, Settings, Temperatures, Parts, File, Sheet. With all six off the side block is gone and the drawing gets the room.
 

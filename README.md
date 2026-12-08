@@ -1,8 +1,8 @@
-<p align="center">
-  <img src="assets/app.png" alt="Plate Sheet: switches on the left, the A4 sheet with an isometric line drawing on the right" width="920">
-</p>
-
 # Plate Sheet
+
+<!-- <p align="center">
+  <img src="assets/app.png" alt="Plate Sheet: switches on the left, the A4 sheet with an isometric line drawing on the right" width="920">
+</p> -->
 
 ### View it here: [plate_sheet](https://dattasaurabh82.github.io/plate_sheet/) 🌐
 

@@ -28,3 +28,4 @@ Newest at the bottom. One entry per sitting: what was done, what was decided, wh
 - GitHub Pages is on and the page is live. The workflow actions are pinned to commit SHAs and run on Node 24.
 - The status box at the top of the README is gone and stays gone.
 - Next: T-04.
+- Looked at AI control: an API, a command line tool, a local MCP server and WebMCP. Decided to keep it a simple website for now. Findings are in [CONTEXT.md](CONTEXT.md), the ideas are parked in [TASKS.md](TASKS.md) as P-01 and P-02.

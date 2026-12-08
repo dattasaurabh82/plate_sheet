@@ -53,6 +53,15 @@ Open first, done after. Related tasks sit next to each other. The format and the
   - Spec: SHEET-1
   - Notes: needs a spec change first.
 
+### Parked
+
+Do not start these without the owner saying so. The reasons are in [CONTEXT.md](CONTEXT.md), under `2026-12-08`.
+
+- [ ] **P-01** One API function, a command line tool and a local MCP server on top of it
+  - Notes: needs a spec change first. Rules a prototype showed: read only gcode files by absolute path, write only PDF, never overwrite unless asked, finish a running export before exit, return numbers and our own words only, never text copied from the gcode.
+- [ ] **P-02** WebMCP tools on the hosted page
+  - Notes: only worth it once browsers ship it without a flag or a trial token.
+
 ---
 
 ## Done

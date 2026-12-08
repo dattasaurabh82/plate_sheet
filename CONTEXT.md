@@ -48,6 +48,12 @@ The look is a technical line drawing: one isometric view, black on white, facts 
 - **README**: no status or note box at the top. The owner removed it.
 - **Page, after a look at how people would use it**: the column follows the work (open, set up, export), the open file is named, Export PDF is pinned at the bottom, the preview can be zoomed, the title field and its switch are one control, groups have None / All, and Reset brings the defaults back.
 
+- **It stays a simple website.** No API, no command line tool and no MCP server for now. We looked at letting an AI drive it and decided against it for the moment.
+- **What the look showed**, for whoever picks this up later:
+  - The hosted page cannot be an API. GitHub Pages only serves files, so anything an AI calls without a browser has to run with Node on the user's machine.
+  - A local MCP server without dependencies is doable. A prototype of about 130 lines exported a correct PDF and worked with the official MCP client. It was not kept.
+  - WebMCP works behind a flag in Chrome, but it is still a trial, it needs a token for normal visitors, and it cannot carry the gcode file.
+
 ---
 
 ## Open questions
